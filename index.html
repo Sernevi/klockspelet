@@ -3,21 +3,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Klockspelet: lär dig läsa klockan på svenska med enhörningar och katter.">
+  <meta name="theme-color" content="#7c5cff">
   <title>Klockspelet</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%8F%B0%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/style.css">
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
   <header class="topbar">
     <h1>Klockspelet</h1>
-    <div class="stats" aria-live="polite">
-      <span id="stat-stars">⭐ 0</span>
-      <span id="stat-streak">🔥 0</span>
+    <div class="stats">
+      <span id="stat-stars" title="Stjärnor">⭐ 0</span>
+      <span id="stat-streak" title="Rätt i rad">🔥 0</span>
       <button id="open-badges" class="icon-button" type="button" aria-label="Mina badges" title="Mina badges">🏅</button>
     </div>
   </header>
   <main id="app">
     <p>Laddar…</p>
+    <noscript>Klockspelet behöver JavaScript för att fungera. Slå på JavaScript i webbläsaren och ladda om sidan.</noscript>
   </main>
 </body>
 </html>

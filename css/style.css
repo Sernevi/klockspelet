@@ -48,7 +48,7 @@ button {
 
 .clock {
   display: block;
-  width: min(80vw, 360px);
+  width: min(80vw, 420px);
   height: auto;
   margin: 0 auto;
   touch-action: none;
@@ -124,7 +124,7 @@ button {
 .unicorn-stage { position: relative; width: min(46vw, 200px); }
 .unicorn { display: block; width: 100%; height: auto; overflow: visible; }
 .unicorn .part {
-  opacity: 0.1;
+  opacity: 0.16;
   filter: grayscale(1);
   transform-box: fill-box;
   transform-origin: center;
@@ -182,6 +182,13 @@ button {
 .badge.locked { opacity: 0.55; }
 .badge-icon { font-size: 1.8rem; }
 .badge-name { font-weight: 700; }
+
+@media (max-width: 600px) {
+  .unicorn-stage { width: min(34vw, 130px); }
+  .topbar h1 { font-size: 1.2rem; }
+  .primary { width: 100%; }
+  .actions { padding: 0 0.5rem; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }

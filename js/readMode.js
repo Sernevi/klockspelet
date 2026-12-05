@@ -172,6 +172,7 @@ export function startReadExercise(container, { level, time, onOutcome, onNext })
     finish('wrong');
   }
 
-  fields[0].focus();
+  // Skip autofocus on touch devices so the on-screen keyboard doesn't cover the clock.
+  if (window.matchMedia('(pointer: fine)').matches) fields[0].focus();
   return { destroy: () => { clock.destroy(); container.replaceChildren(); } };
 }

@@ -96,6 +96,7 @@ export function createGame(app, initialState, cats) {
     exerciseId += 1;
     current?.destroy();
     notice.textContent = '';
+    window.scrollTo({ top: 0 });
     prev = pickTime(progress.level, Math.random, prev);
     current = MODES[mode].start(stage, {
       level: progress.level, time: prev, onOutcome: handleOutcome, onNext: next,

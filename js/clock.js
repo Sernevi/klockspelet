@@ -70,7 +70,10 @@ export function createClock(container, { face = 'numbers-ticks', hour = 12, minu
     hourHand.style.transform = `rotate(${hourAngle(time.hour, time.minute)}deg)`;
     minuteHand.style.transform = `rotate(${minuteAngle(time.minute)}deg)`;
     const h = time.hour || 12;
-    svg.setAttribute('aria-label', `Analog klocka, ${h} timmar och ${time.minute} minuter`);
+    const help = svg.classList.contains('draggable')
+      ? '. Dra i visarna, eller använd piltangenterna för minuter och PageUp och PageDown för timmar.'
+      : '';
+    svg.setAttribute('aria-label', `Analog klocka, ${h} timmar och ${time.minute} minuter${help}`);
   }
 
   function setTime(h, m) {
@@ -140,16 +143,20 @@ export function createClock(container, { face = 'numbers-ticks', hour = 12, minu
     onChange = callback;
     step = snap;
     svg.classList.add('draggable');
+    svg.setAttribute('role', 'group');
     svg.setAttribute('tabindex', '0');
     for (const [type, fn] of listeners) svg.addEventListener(type, fn);
+    render();
   }
 
   function disableDrag() {
     onChange = null;
     dragging = null;
     svg.classList.remove('draggable');
+    svg.setAttribute('role', 'img');
     svg.setAttribute('tabindex', '-1');
     for (const [type, fn] of listeners) svg.removeEventListener(type, fn);
+    render();
   }
 
   // Hour is 0-11; the 12h display cannot tell AM from PM.
