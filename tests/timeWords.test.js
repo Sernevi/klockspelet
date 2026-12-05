@@ -65,6 +65,10 @@ test('digital checking', () => {
   assert.deepEqual(parseDigital('3:15'), { hour: 3, minute: 15 });
   assert.equal(parseDigital('25:00'), null);
   assert.equal(parseDigital('abc'), null);
+  assert.deepEqual(parseDigital('315'), { hour: 3, minute: 15 });
+  assert.deepEqual(parseDigital('1515'), { hour: 15, minute: 15 });
+  assert.equal(parseDigital('1575'), null);
+  assert.equal(parseDigital('15'), null);
   assert.ok(checkDigital12('3:15', 15, 15));
   assert.ok(checkDigital12('03.15', 3, 15));
   assert.ok(!checkDigital12('15:15', 15, 15));

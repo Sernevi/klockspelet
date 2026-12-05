@@ -73,6 +73,50 @@ button {
 .clock.dragging-hour .hand-hour,
 .clock.dragging-minute .hand-minute { transition: none; }
 
+.tabs { display: flex; gap: 0.5rem; justify-content: center; margin-bottom: 0.75rem; }
+.tab { background: #fff; color: var(--accent); border: 2px solid var(--accent); }
+.tab[aria-pressed="true"] { background: var(--accent); color: #fff; }
+
+.levelbar { display: flex; justify-content: space-between; font-size: 0.9em; margin-bottom: 0.5rem; }
+.level-dots { letter-spacing: 0.15em; color: var(--accent); }
+.notice { min-height: 1.5em; margin: 0 0 0.5rem; text-align: center; font-weight: 700; color: var(--accent); }
+
+.exercise { display: grid; gap: 0.75rem; }
+.period, .prompt { text-align: center; font-weight: 700; margin: 0; }
+.prompt { font-size: 1.4em; }
+.sub { text-align: center; margin: 0; font-size: 0.9em; opacity: 0.8; }
+
+.field { border: 0; padding: 0; margin: 0 0 0.5rem; min-width: 0; }
+.field legend, .label-text { display: block; font-weight: 700; margin-bottom: 0.25rem; padding: 0; }
+.field input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  border: 2px solid #c9c4e6;
+  border-radius: var(--radius);
+  background: #fff;
+}
+.field input:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.field input.ok { border-color: var(--good); background: #e8f8ef; }
+.field input.bad { border-color: var(--bad); background: #fdecec; }
+.hint { margin: 0.25rem 0 0; min-height: 0; font-size: 0.9em; }
+.hint:empty { display: none; }
+
+.options { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.5rem; }
+.option { background: #fff; color: var(--ink); border: 2px solid #c9c4e6; }
+.option[aria-pressed="true"] { border-color: var(--accent); background: #efeaff; }
+.option.ok { border-color: var(--good); background: #e8f8ef; }
+.option.bad { border-color: var(--bad); background: #fdecec; }
+.option:disabled { cursor: default; opacity: 1; }
+
+.actions { display: flex; justify-content: center; }
+.primary { min-width: 10rem; font-weight: 700; }
+.feedback { min-height: 1.5em; margin: 0; text-align: center; font-weight: 700; }
+.feedback.ok { color: var(--good); }
+.feedback.bad { color: var(--bad); }
+.feedback.info { color: var(--accent); }
+
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }

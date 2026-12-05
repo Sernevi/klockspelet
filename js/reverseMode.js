@@ -1,0 +1,68 @@
+import { h } from './dom.js';
+import { createClock } from './clock.js';
+import { LEVELS } from './difficulty.js';
+import { timeToWords, digital24 } from './timeWords.js';
+import { setHint } from './hints.js';
+
+export function startReverseExercise(container, { level, time, onOutcome, onNext }) {
+  const { hour, minute } = time;
+  const config = LEVELS[level];
+
+  const prompt = Math.random() < 0.5
+    ? `Ställ klockan på: ${timeToWords(hour, minute)}`
+    : `Ställ klockan på: ${digital24(hour, minute)}`;
+
+  const clockHolder = h('div', { class: 'clock-holder' });
+  const clock = createClock(clockHolder, { face: config.face, hour: 0, minute: 0 });
+  clock.enableDrag(() => {}, { snap: config.snap });
+
+  const feedback = h('p', { class: 'feedback', role: 'status' });
+  const check = h('button', { type: 'button', class: 'primary', onClick: handleCheck }, 'Klar');
+  const actions = h('div', { class: 'actions' }, check);
+
+  container.replaceChildren(
+    h('section', { class: 'exercise exercise-reverse' },
+      h('p', { class: 'prompt' }, prompt),
+      h('p', { class: 'sub' }, 'Dra i visarna. Den korta visaren är timmen och den långa är minuterna.'),
+      clockHolder, actions, feedback),
+  );
+
+  let attempt = 0;
+
+  function say(text, kind) {
+    feedback.textContent = text;
+    feedback.className = `feedback ${kind}`;
+  }
+
+  function finish(outcome) {
+    clock.disableDrag();
+    const next = h('button', { type: 'button', class: 'primary', onClick: onNext }, 'Nästa');
+    actions.replaceChildren(next);
+    next.focus();
+    onOutcome(outcome);
+  }
+
+  function handleCheck() {
+    attempt += 1;
+    const set = clock.getTime();
+    const hourOk = set.hour === hour % 12;
+    const minuteOk = set.minute === minute;
+
+    if (hourOk && minuteOk) {
+      say(attempt === 1 ? 'Rätt! Bra jobbat!' : 'Rätt på andra försöket!', 'ok');
+      return finish(attempt === 1 ? 'correct' : 'assisted');
+    }
+    if (attempt === 1) {
+      const hints = [];
+      if (!minuteOk) hints.push(setHint('minute', hour, minute));
+      if (!hourOk) hints.push(setHint('hour', hour, minute));
+      say(`Nästan! ${hints.join(' ')}`, 'info');
+      return undefined;
+    }
+    clock.setTime(hour, minute);
+    say(`Det blev inte rätt den här gången. Så här ser ${timeToWords(hour, minute)} ut.`, 'bad');
+    return finish('wrong');
+  }
+
+  return { destroy: () => { clock.destroy(); container.replaceChildren(); } };
+}

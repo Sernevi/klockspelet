@@ -78,13 +78,14 @@ export function createClock(container, { face = 'numbers-ticks', hour = 12, minu
     render();
   }
 
-  function applyPointer(event) {
+  function applyPointer(event, { carry = true } = {}) {
     const rect = svg.getBoundingClientRect();
     const dx = event.clientX - (rect.left + rect.width / 2);
     const dy = event.clientY - (rect.top + rect.height / 2);
     const angle = pointerAngle(dx, dy);
     if (dragging === 'minute') {
-      time = dragMinute(time, angleToMinute(angle, step));
+      const minute = angleToMinute(angle, step);
+      time = carry ? dragMinute(time, minute) : { hour: time.hour, minute };
     } else {
       time = dragHour(time, angle);
     }
@@ -99,7 +100,8 @@ export function createClock(container, { face = 'numbers-ticks', hour = 12, minu
     dragging = pickHand(Math.hypot(dx, dy) / (rect.width / 2));
     svg.setPointerCapture(event.pointerId);
     svg.classList.add(`dragging-${dragging}`);
-    applyPointer(event);
+    // A first tap may land anywhere on the ring, so it must not be read as passing 12.
+    applyPointer(event, { carry: false });
   }
 
   function onPointerMove(event) {

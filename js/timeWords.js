@@ -67,10 +67,11 @@ export function checkWords(input, hour, minute) {
   return minute === 0 && given === expected.replace(/^klockan /, '');
 }
 
+// Accepts "3:15", "03.15" and also "315" / "1515" (handy on phone number pads).
 export function parseDigital(text) {
-  const match = /^\s*(\d{1,2})\s*[:.]\s*(\d{2})\s*$/.exec(String(text));
+  const match = /^\s*(?:(\d{1,2})\s*[:.]\s*(\d{2})|(\d{1,2})(\d{2}))\s*$/.exec(String(text));
   if (!match) return null;
-  const [hour, minute] = [Number(match[1]), Number(match[2])];
+  const [hour, minute] = [Number(match[1] ?? match[3]), Number(match[2] ?? match[4])];
   return hour <= 23 && minute <= 59 ? { hour, minute } : null;
 }
 
