@@ -2,9 +2,13 @@ const KEY = 'klockspelet:v1';
 
 export const defaultState = () => ({
   level: 0,
+  maxLevel: 0,
   stars: 0,
   points: 0,
   bestStreak: 0,
+  solved: 0,
+  solvedReverse: 0,
+  breedsSeen: [],
   badges: [],
 });
 

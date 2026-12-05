@@ -1,0 +1,23 @@
+[
+  { "id": "abys", "name": "Abessinier", "trivia": "Abessinierns päls är speciell: varje hårstrå har flera färgband. Den är nyfiken, snabb och älskar att klättra högt upp." },
+  { "id": "beng", "name": "Bengal", "trivia": "Bengalkatten har fläckar som en liten leopard. Många bengaler tycker om vatten, till skillnad från de flesta andra katter." },
+  { "id": "birm", "name": "Helig birma", "trivia": "Helig birma har djupblå ögon och fyra vita \"handskar\" på tassarna." },
+  { "id": "bomb", "name": "Bombay", "trivia": "Bombay är helt svart och kallas ibland för \"den lilla pantern\". Rasen skapades i USA för att likna en panter." },
+  { "id": "bsho", "name": "Brittisk korthår", "trivia": "Brittisk korthår har rund kropp, runda kinder och tät, mjuk päls. Den gråa färgen brukar kallas \"blå\"." },
+  { "id": "char", "name": "Chartreux", "trivia": "Chartreux kommer från Frankrike. Den har blågrå päls och orangea ögon och är ofta lugn och tyst." },
+  { "id": "emau", "name": "Egyptisk mau", "trivia": "Egyptisk mau har naturliga fläckar och är en av de snabbaste huskatterna." },
+  { "id": "jbob", "name": "Japansk bobtail", "trivia": "Japansk bobtail kommer från Japan och har en kort, yvig svans som liknar en kaninsvans." },
+  { "id": "manx", "name": "Manx", "trivia": "Manx kommer från ön Isle of Man. Många manxkatter har ingen svans alls eller bara en liten stump." },
+  { "id": "mcoo", "name": "Maine coon", "trivia": "Maine coon är en av de största huskattraserna. Den kommer från delstaten Maine i USA och har tjock päls och yvig svans." },
+  { "id": "norw", "name": "Norsk skogskatt", "trivia": "Norsk skogskatt har tjock päls som skyddar mot kyla och regn. Den är en duktig klättrare." },
+  { "id": "pers", "name": "Perser", "trivia": "Perser har lång, mjuk päls och ett platt ansikte. Pälsen måste borstas varje dag så att den inte kommer i tovor." },
+  { "id": "ragd", "name": "Ragdoll", "trivia": "Ragdoll betyder \"trasdocka\". Många ragdolls blir alldeles mjuka och slappa i kroppen när man lyfter upp dem." },
+  { "id": "rblu", "name": "Ryssblå", "trivia": "Ryssblå har silvergrå päls och gröna ögon. Rasen kommer från Ryssland." },
+  { "id": "siam", "name": "Siames", "trivia": "Siamesiska kattungar föds nästan helt vita. När de växer blir öron, ansikte, tassar och svans mörka. Rasen kommer från Thailand, som förr hette Siam." },
+  { "id": "sibe", "name": "Sibirisk katt", "trivia": "Sibirisk katt har en riktigt tjock päls som klarar kalla vintrar. Rasen kommer från Ryssland." },
+  { "id": "snow", "name": "Snowshoe", "trivia": "Snowshoe betyder \"snöskor\". Katten har vita tassar som ser ut som om den hade snöskor på sig." },
+  { "id": "sphy", "name": "Sfinx", "trivia": "Sfinxkatten har nästan ingen päls och känns som varm mocka. Trots namnet kommer den inte från Egypten utan föddes upp i Kanada." },
+  { "id": "srex", "name": "Selkirk rex", "trivia": "Selkirk rex har lockig päls, och till och med morrhåren är lockiga!" },
+  { "id": "tang", "name": "Turkisk angora", "trivia": "Turkisk angora har lång, silkeslen päls och kommer från Turkiet. Landets huvudstad Ankara hette förr Angora." },
+  { "id": "tvan", "name": "Turkisk van", "trivia": "Turkisk van kallas ibland för \"simmande katten\" eftersom den gärna leker i vatten. Den kommer från trakten kring sjön Van i Turkiet." }
+]
