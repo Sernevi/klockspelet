@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  timeToWords, digital12, digital24, checkWords, checkDigital12, checkDigital24, parseDigital,
+  timeToWords, digital24, morningTime, afternoonTime, checkWords, checkMorning, checkAfternoon, parseDigital,
 } from '../js/timeWords.js';
 
 test('canonical 5-minute steps', () => {
@@ -47,10 +47,17 @@ test('every minute of every hour yields distinct non-empty words within an hour'
 });
 
 test('digital formats', () => {
-  assert.equal(digital12(15, 15), '03:15');
   assert.equal(digital24(15, 15), '15:15');
-  assert.equal(digital12(0, 5), '12:05');
   assert.equal(digital24(0, 5), '00:05');
+});
+
+test('morning and afternoon time of the same clock', () => {
+  assert.deepEqual([morningTime(4, 0), afternoonTime(4, 0)], ['04:00', '16:00']);
+  assert.deepEqual([morningTime(16, 0), afternoonTime(16, 0)], ['04:00', '16:00']);
+  assert.deepEqual([morningTime(15, 15), afternoonTime(3, 15)], ['03:15', '15:15']);
+  // twelve o'clock is 00:xx before lunch and 12:xx after
+  assert.deepEqual([morningTime(12, 30), afternoonTime(0, 30)], ['00:30', '12:30']);
+  assert.deepEqual([morningTime(11, 59), afternoonTime(11, 59)], ['11:59', '23:59']);
 });
 
 test('word checking is forgiving about case, spacing and "klockan"', () => {
@@ -69,9 +76,19 @@ test('digital checking', () => {
   assert.deepEqual(parseDigital('1515'), { hour: 15, minute: 15 });
   assert.equal(parseDigital('1575'), null);
   assert.equal(parseDigital('15'), null);
-  assert.ok(checkDigital12('3:15', 15, 15));
-  assert.ok(checkDigital12('03.15', 3, 15));
-  assert.ok(!checkDigital12('15:15', 15, 15));
-  assert.ok(checkDigital24('15:15', 15, 15));
-  assert.ok(!checkDigital24('03:15', 15, 15));
+  assert.ok(checkMorning('4:00', 16, 0));
+  assert.ok(checkMorning('0400', 4, 0));
+  assert.ok(checkMorning('04.00', 4, 0));
+  assert.ok(checkAfternoon('16:00', 4, 0));
+  assert.ok(checkAfternoon('1600', 16, 0));
+  // the two boxes are not interchangeable, and the wrong half of the day is not accepted
+  assert.ok(!checkMorning('16:00', 4, 0));
+  assert.ok(!checkAfternoon('04:00', 4, 0));
+  assert.ok(!checkAfternoon('4:00', 4, 0));
+  assert.ok(!checkMorning('04:05', 4, 0));
+  // twelve o'clock
+  assert.ok(checkMorning('00:00', 12, 0));
+  assert.ok(!checkMorning('12:00', 12, 0));
+  assert.ok(checkAfternoon('12:00', 12, 0));
+  assert.ok(!checkAfternoon('00:00', 12, 0));
 });

@@ -40,15 +40,15 @@ export function timeToWords(hour, minute) {
   return `${minutes(60 - minute)} i ${next}`;
 }
 
-export const digital12 = (hour, minute) => {
-  validate(hour, minute);
-  return `${pad(hour % 12 || 12)}:${pad(minute)}`;
-};
-
 export const digital24 = (hour, minute) => {
   validate(hour, minute);
   return `${pad(hour)}:${pad(minute)}`;
 };
+
+// A clock face shows 12 hours, so each clock has one time before lunch (00:00-11:59)
+// and one after (12:00-23:59), e.g. 04:00 and 16:00. Only hour % 12 matters.
+export const morningTime = (hour, minute) => digital24(hour % 12, minute);
+export const afternoonTime = (hour, minute) => digital24((hour % 12) + 12, minute);
 
 function normalizeWords(text) {
   return String(text)
@@ -75,12 +75,12 @@ export function parseDigital(text) {
   return hour <= 23 && minute <= 59 ? { hour, minute } : null;
 }
 
-export function checkDigital12(input, hour, minute) {
+export function checkMorning(input, hour, minute) {
   const parsed = parseDigital(input);
-  return !!parsed && parsed.minute === minute && parsed.hour <= 12 && (parsed.hour % 12) === (hour % 12);
+  return !!parsed && parsed.hour === hour % 12 && parsed.minute === minute;
 }
 
-export function checkDigital24(input, hour, minute) {
+export function checkAfternoon(input, hour, minute) {
   const parsed = parseDigital(input);
-  return !!parsed && parsed.hour === hour && parsed.minute === minute;
+  return !!parsed && parsed.hour === (hour % 12) + 12 && parsed.minute === minute;
 }

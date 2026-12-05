@@ -82,7 +82,7 @@ button {
 .notice { min-height: 1.5em; margin: 0 0 0.5rem; text-align: center; font-weight: 700; color: var(--accent); }
 
 .exercise { display: grid; gap: 0.75rem; }
-.period, .prompt { text-align: center; font-weight: 700; margin: 0; }
+.prompt { text-align: center; font-weight: 700; margin: 0; }
 .prompt { font-size: 1.4em; }
 .sub { text-align: center; margin: 0; font-size: 0.9em; opacity: 0.8; }
 

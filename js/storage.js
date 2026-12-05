@@ -10,6 +10,7 @@ export const defaultState = () => ({
   solvedReverse: 0,
   breedsSeen: [],
   badges: [],
+  muted: false,
 });
 
 export function loadState(storage = globalThis.localStorage) {

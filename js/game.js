@@ -6,6 +6,7 @@ import { saveState } from './storage.js';
 import { applyReward, recordBreed, UNICORN_PARTS } from './rewards.js';
 import { createUnicorn } from './unicorn.js';
 import { createDialogs } from './dialogs.js';
+import { sounds } from './sounds.js';
 
 const MODES = {
   read: { label: 'Läs klockan', start: startReadExercise },
@@ -41,6 +42,21 @@ export function createGame(app, initialState, cats) {
   );
   const unicorn = createUnicorn(unicornHolder);
   document.getElementById('open-badges')?.addEventListener('click', () => dialogs.showBadges(state));
+
+  const soundButton = document.getElementById('toggle-sound');
+  function renderSound() {
+    sounds.setMuted(state.muted);
+    soundButton.textContent = state.muted ? '🔇' : '🔊';
+    soundButton.setAttribute('aria-label', state.muted ? 'Slå på ljud' : 'Stäng av ljud');
+    soundButton.title = soundButton.getAttribute('aria-label');
+  }
+  soundButton.addEventListener('click', () => {
+    state = { ...state, muted: !state.muted };
+    saveState(state);
+    renderSound();
+    sounds.pling();
+  });
+  renderSound();
 
   function renderStatus() {
     tabs.forEach((tab, i) => tab.setAttribute('aria-pressed', String(Object.keys(MODES)[i] === mode)));
@@ -88,6 +104,7 @@ export function createGame(app, initialState, cats) {
     else unicorn.setStreak(progress.streak);
 
     if (outcome !== 'wrong') {
+      sounds.fanfare();
       celebrate(reward, outcome === 'correct' && progress.streak === UNICORN_PARTS);
     }
   }

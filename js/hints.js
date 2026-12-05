@@ -1,11 +1,15 @@
-import { dayPeriod } from './difficulty.js';
-
 const h12 = (hour) => hour % 12 || 12;
 const nextH12 = (hour) => h12(hour + 1);
 const lowerMark = (minute) => h12(Math.floor(minute / 5));
 
+function minutesHint(minute) {
+  if (minute === 0) return 'Den långa visaren pekar på 12, det är 00 minuter.';
+  if (minute % 5 === 0) return `Den långa visaren pekar på ${minute / 5}: ${minute / 5} × 5 = ${minute} minuter.`;
+  return `Den långa visaren är strax efter ${lowerMark(minute)}. Räkna streck från ${lowerMark(minute)}.`;
+}
+
 // Hints for the read-the-clock exercise. They point the way without giving the answer away.
-export function readHint(field, hour, minute) {
+export function readHint(field, minute) {
   if (field === 'words') {
     if (minute === 0) return 'Den långa visaren pekar på 12. Då är det en hel timme.';
     if (minute === 30) return 'Den långa visaren pekar på 6. Då är klockan halv, och man säger nästa timme.';
@@ -15,17 +19,10 @@ export function readHint(field, hour, minute) {
     return 'Den långa visaren är på vänstra sidan. Då säger man "i" och nästa timme.';
   }
 
-  if (field === 'digital12') {
-    let minutes;
-    if (minute === 0) minutes = 'Den långa visaren pekar på 12, det är 00 minuter.';
-    else if (minute % 5 === 0) minutes = `Den långa visaren pekar på ${minute / 5}: ${minute / 5} × 5 = ${minute} minuter.`;
-    else minutes = `Den långa visaren är strax efter ${lowerMark(minute)}. Räkna streck från ${lowerMark(minute)}.`;
-    return `${minutes} Den korta visaren visar timmen.`;
+  if (field === 'morning') {
+    return `${minutesHint(minute)} Den korta visaren visar timmen. Före lunch skriver man timmen som på klockan, men klockan 12 är 00.`;
   }
-
-  return hour < 12
-    ? 'Före klockan 12 skriver man timmen som vanligt (midnatt är 00).'
-    : `Klockan är ${dayPeriod(hour).text}. Efter klockan 12 lägger man till 12: 3 blir 15.`;
+  return `${minutesHint(minute)} Efter lunch lägger man till 12 på timmen: 3 blir 15. Klockan 12 på dagen skrivs 12.`;
 }
 
 // Hints for the set-the-clock exercise.

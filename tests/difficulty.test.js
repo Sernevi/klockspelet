@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  LEVELS, MAX_LEVEL, PROMOTE_AFTER, DEMOTE_AFTER, newProgress, applyOutcome, pickTime, dayPeriod, wordChoices,
+  LEVELS, MAX_LEVEL, PROMOTE_AFTER, DEMOTE_AFTER, newProgress, applyOutcome, pickTime, wordChoices,
 } from '../js/difficulty.js';
 import { timeToWords } from '../js/timeWords.js';
 import { readHint, setHint } from '../js/hints.js';
@@ -75,13 +75,6 @@ test('picked times respect the level and avoid repeating the previous time', () 
   }
 });
 
-test('day periods', () => {
-  assert.equal(dayPeriod(0).text, 'på natten');
-  assert.equal(dayPeriod(7).text, 'på förmiddagen');
-  assert.equal(dayPeriod(12).text, 'på eftermiddagen');
-  assert.equal(dayPeriod(23).text, 'på kvällen');
-});
-
 test('word choices contain the right answer once, with unique distractors', () => {
   const rng = seeded(7);
   for (let level = 0; level <= MAX_LEVEL; level++) {
@@ -97,10 +90,11 @@ test('word choices contain the right answer once, with unique distractors', () =
 
 test('hints exist for every minute and never contain undefined', () => {
   for (let m = 0; m < 60; m++) {
-    for (const f of ['words', 'digital12', 'digital24']) assert.ok(!readHint(f, 15, m).includes('undefined'));
+    for (const f of ['words', 'morning', 'afternoon']) assert.ok(!readHint(f, m).includes('undefined'));
     for (const f of ['minute', 'hour']) assert.ok(!setHint(f, 15, m).includes('undefined'));
   }
-  assert.match(readHint('digital12', 3, 25), /5 × 5 = 25/);
+  assert.match(readHint('morning', 25), /5 × 5 = 25/);
+  assert.match(readHint('afternoon', 25), /lägger man till 12/);
   assert.match(setHint('minute', 3, 0), /12/);
   assert.match(setHint('minute', 3, 7), /2 streck efter 1/);
 });

@@ -57,7 +57,7 @@ export function applyOutcome(progress, outcome) {
   return { progress: next, change, previousStreak, streakBroken: outcome === 'wrong' && previousStreak > 0 };
 }
 
-// Hour is 0-23 so the 24h answer is well defined; the clock itself only shows 12h.
+// Hour is 0-23 so the set-the-clock prompt can show times like 16:00; the clock only shows 12h.
 export function pickTime(level, rng = Math.random, prev = null) {
   const { minutes } = LEVELS[level];
   let candidate;
@@ -69,13 +69,6 @@ export function pickTime(level, rng = Math.random, prev = null) {
     if (!prev || prev.hour % 12 !== candidate.hour % 12 || prev.minute !== candidate.minute) break;
   }
   return candidate;
-}
-
-export function dayPeriod(hour) {
-  if (hour < 6) return { text: 'på natten', icon: '🌙' };
-  if (hour < 12) return { text: 'på förmiddagen', icon: '🌅' };
-  if (hour < 18) return { text: 'på eftermiddagen', icon: '☀️' };
-  return { text: 'på kvällen', icon: '🌆' };
 }
 
 export function shuffle(items, rng = Math.random) {
