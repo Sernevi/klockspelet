@@ -71,7 +71,18 @@ button {
 .hand-hour { stroke: var(--ink); stroke-width: 7; }
 .hand-minute { stroke: var(--accent); stroke-width: 4.5; }
 .clock.dragging-hour .hand-hour,
-.clock.dragging-minute .hand-minute { transition: none; }
+.clock.dragging-minute .hand-minute,
+.clock.demoing .hand { transition: none; }
+
+.clock-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.75rem 1rem; }
+.clock-row .clock-holder { flex: 0 1 auto; }
+.secondary { background: #fff; color: var(--accent); border: 2px solid var(--accent); font-weight: 700; }
+.secondary:disabled { opacity: 0.6; cursor: default; }
+.demo-caption { margin: 0; text-align: center; font-size: 0.95em; }
+.demo-caption:empty { display: none; }
+.num { transition: fill 0.3s; }
+.num.hl { fill: var(--accent); font-size: 19px; }
+.num-roman.hl { font-size: 14px; }
 
 .tabs { display: flex; gap: 0.5rem; justify-content: center; margin-bottom: 0.75rem; }
 .tab { background: #fff; color: var(--accent); border: 2px solid var(--accent); }

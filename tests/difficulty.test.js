@@ -4,7 +4,7 @@ import {
   LEVELS, MAX_LEVEL, PROMOTE_AFTER, DEMOTE_AFTER, newProgress, applyOutcome, pickTime, wordChoices,
 } from '../js/difficulty.js';
 import { timeToWords } from '../js/timeWords.js';
-import { readHint, setHint } from '../js/hints.js';
+import { readHint, setHint, demoCaption } from '../js/hints.js';
 
 function seeded(seed) {
   let a = seed;
@@ -97,4 +97,14 @@ test('hints exist for every minute and never contain undefined', () => {
   assert.match(readHint('afternoon', 25), /lägger man till 12/);
   assert.match(setHint('minute', 3, 0), /12/);
   assert.match(setHint('minute', 3, 7), /2 streck efter 1/);
+});
+
+test('demonstration caption explains the hour hand between two numbers', () => {
+  assert.match(demoCaption(2, 30), /30 minuter/);
+  assert.match(demoCaption(2, 30), /mellan 2 och 3/);
+  assert.match(demoCaption(14, 30), /mellan 2 och 3/);
+  assert.match(demoCaption(11, 45), /mellan 11 och 12/);
+  assert.match(demoCaption(0, 10), /mellan 12 och 1/);
+  assert.match(demoCaption(4, 0), /hel timme/);
+  assert.ok(!demoCaption(4, 0).includes('mellan'));
 });

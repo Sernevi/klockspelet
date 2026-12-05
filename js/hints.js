@@ -25,6 +25,12 @@ export function readHint(field, minute) {
   return `${minutesHint(minute)} Efter lunch lägger man till 12 på timmen: 3 blir 15. Klockan 12 på dagen skrivs 12.`;
 }
 
+// Explains the "Animera" demonstration: the hour hand travels along with the minute hand.
+export function demoCaption(hour, minute) {
+  if (minute === 0) return `Minutvisaren pekar rakt upp på 12 och timvisaren pekar rakt på ${h12(hour)}. Det är en hel timme.`;
+  return `Minutvisaren har gått ${minute} minuter. Timvisaren har följt med och står mellan ${h12(hour)} och ${nextH12(hour)}. Timmen är ${h12(hour)} tills timvisaren når ${nextH12(hour)}.`;
+}
+
 // Hints for the set-the-clock exercise.
 export function setHint(field, hour, minute) {
   if (field === 'minute') {

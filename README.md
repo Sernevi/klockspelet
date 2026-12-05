@@ -20,6 +20,7 @@ Ingen byggnad behövs: ren HTML, CSS och JavaScript.
 - **Nivåer:** 8 nivåer, från hela timmar till alla minuter och romerska siffror. 5 rätt i rad första försöket ger högre nivå, 3 fel i rad ger lägre.
 - **Svar:** Ord samt digital tid både "före lunch" (00:00–11:59, t.ex. 04:00) och "efter lunch" (12:00–23:59, t.ex. 16:00), eftersom en analog klocka visar båda. Varje ruta rättas direkt när man väljer, trycker Enter eller går till nästa ruta.
 - **Fel svar:** Ett tips och ett nytt försök per ruta, sedan visas rätt svar.
+- **Animera:** Knappen bredvid klockan spelar upp hur klockan gick fram till tiden, som en vanlig klocka i snabbspolning: visarna startar på hel timme (minutvisaren på 12), minutvisaren går med jämn fart till rätt minut och timvisaren följer med i takt och stannar mellan två siffror (t.ex. nästan vid 3 klockan 2:45).
 - **Ljud:** Ett "pling" för varje rätt ruta och en liten fanfar när hela uppgiften är rätt. Ljuden skapas i webbläsaren (Web Audio) och kan stängas av med högtalarknappen.
 - **Belöningar:** Enhörningen får en del för varje rätt i rad och gnistrar bort när serien bryts. Rätt svar ger en katt med fakta, samt poäng, stjärnor och badges. Framsteg sparas i webbläsaren (localStorage).
 

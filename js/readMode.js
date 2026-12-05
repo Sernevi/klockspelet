@@ -4,7 +4,7 @@ import { LEVELS, wordChoices } from './difficulty.js';
 import {
   timeToWords, morningTime, afternoonTime, checkWords, checkMorning, checkAfternoon,
 } from './timeWords.js';
-import { readHint } from './hints.js';
+import { readHint, demoCaption } from './hints.js';
 import { sounds } from './sounds.js';
 
 // A field is one answer the player must give. All fields share the same small interface
@@ -148,13 +148,25 @@ export function startReadExercise(container, { level, time, onOutcome, onNext })
   const feedback = h('p', { class: 'feedback', role: 'status' });
   const actions = h('div', { class: 'actions' });
   const form = h('form', { novalidate: true, onSubmit: (event) => event.preventDefault() }, ...fields.map((f) => f.root), actions);
+  const demoButton = h('button', {
+    type: 'button', class: 'secondary demo-button', title: 'Visa hur visarna rör sig', onClick: playDemo,
+  }, '▶ Animera');
+  const demoText = h('p', { class: 'demo-caption', role: 'status' });
 
   container.replaceChildren(
     h('section', { class: 'exercise exercise-read' },
       h('p', { class: 'sub' }, 'Klockan visar två tider på dygnet. Skriv tiden med ord och digitalt både före lunch och efter lunch, till exempel 07:30 och 19:30.'),
       h('p', { class: 'sub' }, 'Svaret rättas när du väljer, trycker Enter eller går till nästa ruta.'),
-      clockHolder, form, feedback),
+      h('div', { class: 'clock-row' }, clockHolder, demoButton),
+      demoText, form, feedback),
   );
+
+  async function playDemo() {
+    demoButton.disabled = true;
+    demoText.textContent = demoCaption(hour, minute);
+    await clock.demonstrate(hour, minute);
+    if (!destroyed) demoButton.disabled = false;
+  }
 
   function say(text, kind) {
     feedback.textContent = text;

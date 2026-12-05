@@ -29,5 +29,9 @@ export function dragHour({ minute }, angle) {
   return { hour: ((hour % 12) + 12) % 12, minute };
 }
 
+// The hand demonstration runs at a steady speed, like a real watch sped up (80 ms per minute),
+// but never shorter than 1.2 s so small steps are still easy to follow.
+export const demoDuration = (minute) => (minute === 0 ? 0 : Math.max(1200, minute * 80));
+
 // Picks the hand to drag: the inner part of the face grabs the hour hand.
 export const pickHand = (radiusFraction) => (radiusFraction < 0.55 ? 'hour' : 'minute');

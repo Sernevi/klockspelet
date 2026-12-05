@@ -1,9 +1,12 @@
 import {
-  hourAngle, minuteAngle, pointerAngle, angleToMinute, dragMinute, dragHour, pickHand,
+  hourAngle, minuteAngle, pointerAngle, angleToMinute, dragMinute, dragHour, pickHand, demoDuration,
 } from './clockMath.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const ROMAN = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
+
+// How long the demonstration rests on hour:00 before the hands start to move.
+const DEMO_HOLD_MS = 600;
 
 // Face variants, from easiest to hardest.
 export const FACES = {
@@ -27,7 +30,7 @@ const polar = (angle, radius) => {
 
 /**
  * Creates an SVG analogue clock inside `container`.
- * Returns { setTime, getTime, setFace, enableDrag, disableDrag, destroy }.
+ * Returns { setTime, getTime, setFace, enableDrag, disableDrag, demonstrate, destroy }.
  */
 export function createClock(container, { face = 'numbers-ticks', hour = 12, minute = 0 } = {}) {
   const svg = el('svg', {
@@ -59,7 +62,7 @@ export function createClock(container, { face = 'numbers-ticks', hour = 12, minu
     for (let i = 0; i < 12; i++) {
       const [x, y] = polar(i * 30, ticks ? 72 : 80);
       const text = el('text', {
-        x, y, class: numbers === 'roman' ? 'num num-roman' : 'num',
+        x, y, class: numbers === 'roman' ? 'num num-roman' : 'num', 'data-pos': i,
         'text-anchor': 'middle', 'dominant-baseline': 'central',
       }, faceLayer);
       text.textContent = numbers === 'roman' ? ROMAN[i] : String(i === 0 ? 12 : i);
@@ -162,6 +165,68 @@ export function createClock(container, { face = 'numbers-ticks', hour = 12, minu
   // Hour is 0-11; the 12h display cannot tell AM from PM.
   const getTime = () => ({ ...time });
 
+  let demo = null; // the running demonstration: { frame, resolve }
+
+  function highlightHours(...positions) {
+    faceLayer.querySelectorAll('.num.hl').forEach((n) => n.classList.remove('hl'));
+    positions.forEach((p) => faceLayer.querySelector(`[data-pos="${p}"]`)?.classList.add('hl'));
+  }
+
+  function cancelDemonstration() {
+    if (!demo) return;
+    const { frame, resolve } = demo;
+    demo = null;
+    cancelAnimationFrame(frame);
+    svg.classList.remove('demoing');
+    render();
+    resolve(false);
+  }
+
+  /**
+   * Plays how the clock reached this time, like watching a real watch sped up: both hands start
+   * at hour:00 and a simulated minute count runs from 0 to `minuteToShow` at a steady speed. The
+   * minute hand turns with it and the hour hand follows 1/12 as fast, so they always stay in sync.
+   * For a clock that already shows this time: the hands end exactly where they were.
+   * Resolves true when it played to the end, false if it was cancelled.
+   */
+  function demonstrate(hourToShow, minuteToShow) {
+    cancelDemonstration();
+    highlightHours();
+    const h = ((hourToShow % 12) + 12) % 12;
+    const duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : demoDuration(minuteToShow);
+
+    const draw = (minutes) => {
+      hourHand.style.transform = `rotate(${hourAngle(h, minutes)}deg)`;
+      minuteHand.style.transform = `rotate(${minuteAngle(minutes)}deg)`;
+    };
+
+    return new Promise((resolve) => {
+      const finish = () => {
+        demo = null;
+        render();
+        svg.classList.remove('demoing');
+        highlightHours(h, ...(minuteToShow > 0 ? [(h + 1) % 12] : []));
+        resolve(true);
+      };
+      if (duration === 0) {
+        finish();
+        return;
+      }
+
+      svg.classList.add('demoing'); // switches off the hands' CSS transition so they follow every frame
+      draw(0);
+      demo = { frame: 0, resolve };
+      const start = performance.now() + DEMO_HOLD_MS;
+      const step = (now) => {
+        const progress = Math.min(Math.max((now - start) / duration, 0), 1);
+        draw(minuteToShow * progress);
+        if (progress < 1) demo.frame = requestAnimationFrame(step);
+        else finish();
+      };
+      demo.frame = requestAnimationFrame(step);
+    });
+  }
+
   drawFace(face);
   render();
 
@@ -171,6 +236,7 @@ export function createClock(container, { face = 'numbers-ticks', hour = 12, minu
     setFace: drawFace,
     enableDrag,
     disableDrag,
-    destroy: () => { disableDrag(); svg.remove(); },
+    demonstrate,
+    destroy: () => { cancelDemonstration(); disableDrag(); svg.remove(); },
   };
 }
