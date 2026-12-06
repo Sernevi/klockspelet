@@ -6,6 +6,7 @@ import {
 } from './timeWords.js';
 import { readHint, demoCaption } from './hints.js';
 import { sounds } from './sounds.js';
+import { createMinutesToggle } from './minutesToggle.js';
 
 // A field is one answer the player must give. All fields share the same small interface
 // so the exercise does not care whether it is a button group or a text box. A field calls
@@ -157,7 +158,7 @@ export function startReadExercise(container, { level, time, onOutcome, onNext })
     h('section', { class: 'exercise exercise-read' },
       h('p', { class: 'sub' }, 'Klockan visar två tider på dygnet. Skriv tiden med ord och digitalt både före lunch och efter lunch, till exempel 07:30 och 19:30.'),
       h('p', { class: 'sub' }, 'Svaret rättas när du väljer, trycker Enter eller går till nästa ruta.'),
-      h('div', { class: 'clock-row' }, clockHolder, demoButton),
+      h('div', { class: 'clock-row' }, clockHolder, h('div', { class: 'clock-tools' }, createMinutesToggle(clock), demoButton)),
       demoText, form, feedback),
   );
 

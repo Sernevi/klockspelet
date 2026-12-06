@@ -1,5 +1,5 @@
 import {
-  hourAngle, minuteAngle, pointerAngle, angleToMinute, dragMinute, dragHour, pickHand, demoDuration,
+  hourAngle, minuteAngle, pointerAngle, angleToMinute, dragMinute, dragHour, pickHand, demoDuration, hour24Label,
 } from './clockMath.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -7,6 +7,11 @@ const ROMAN = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X
 
 // How long the demonstration rests on hour:00 before the hands start to move.
 const DEMO_HOLD_MS = 600;
+
+// The dial is 200 units wide and centred on (100, 100). The margin around it holds the
+// minute numbers when they are shown, so revealing them never changes the dial's size.
+const VIEW_MARGIN = 12;
+const VIEW_SIZE = 200 + 2 * VIEW_MARGIN;
 
 // Face variants, from easiest to hardest.
 export const FACES = {
@@ -30,14 +35,15 @@ const polar = (angle, radius) => {
 
 /**
  * Creates an SVG analogue clock inside `container`.
- * Returns { setTime, getTime, setFace, enableDrag, disableDrag, demonstrate, destroy }.
+ * Returns { setTime, getTime, setFace, setMinuteLabels, enableDrag, disableDrag, demonstrate, destroy }.
  */
 export function createClock(container, { face = 'numbers-ticks', hour = 12, minute = 0 } = {}) {
   const svg = el('svg', {
-    viewBox: '0 0 200 200', class: 'clock', role: 'img', tabindex: '-1',
+    viewBox: `${-VIEW_MARGIN} ${-VIEW_MARGIN} ${VIEW_SIZE} ${VIEW_SIZE}`, class: 'clock', role: 'img', tabindex: '-1',
   });
   el('circle', { cx: 100, cy: 100, r: 96, class: 'clock-face' }, svg);
   const faceLayer = el('g', {}, svg);
+  const minuteLayer = el('g', { class: 'minute-labels' }, svg); // hidden until setMinuteLabels(true)
   const hourHand = el('line', { x1: 100, y1: 100, x2: 100, y2: 55, class: 'hand hand-hour' }, svg);
   const minuteHand = el('line', { x1: 100, y1: 100, x2: 100, y2: 28, class: 'hand hand-minute' }, svg);
   el('circle', { cx: 100, cy: 100, r: 5, class: 'clock-pin' }, svg);
@@ -47,6 +53,20 @@ export function createClock(container, { face = 'numbers-ticks', hour = 12, minu
   let dragging = null;
   let onChange = null;
   let step = 1;
+
+  // Minutes 1-59 around the outside of the dial; the multiples of five stand out.
+  for (let i = 1; i < 60; i++) {
+    const [x, y] = polar(i * 6, 106);
+    const label = el('text', {
+      x, y, class: i % 5 === 0 ? 'min-label min-label-five' : 'min-label',
+      'text-anchor': 'middle', 'dominant-baseline': 'central',
+    }, minuteLayer);
+    label.textContent = String(i);
+  }
+
+  function setMinuteLabels(visible) {
+    svg.classList.toggle('show-minutes', visible);
+  }
 
   function drawFace(name) {
     const { numbers, ticks } = FACES[name] ?? FACES['numbers-ticks'];
@@ -66,6 +86,15 @@ export function createClock(container, { face = 'numbers-ticks', hour = 12, minu
         'text-anchor': 'middle', 'dominant-baseline': 'central',
       }, faceLayer);
       text.textContent = numbers === 'roman' ? ROMAN[i] : String(i === 0 ? 12 : i);
+
+      // The matching 24h number (13-24) just inside, to help translate between 12h and 24h.
+      // Roman numerals are wider, so their 24h ring sits a little further in.
+      const inner = numbers === 'roman' ? (ticks ? 50 : 56) : (ticks ? 54 : 61);
+      const [x24, y24] = polar(i * 30, inner);
+      const text24 = el('text', {
+        x: x24, y: y24, class: 'num24', 'text-anchor': 'middle', 'dominant-baseline': 'central',
+      }, faceLayer);
+      text24.textContent = String(hour24Label(i));
     }
   }
 
@@ -103,7 +132,9 @@ export function createClock(container, { face = 'numbers-ticks', hour = 12, minu
     const rect = svg.getBoundingClientRect();
     const dx = event.clientX - (rect.left + rect.width / 2);
     const dy = event.clientY - (rect.top + rect.height / 2);
-    dragging = pickHand(Math.hypot(dx, dy) / (rect.width / 2));
+    // Distance from the centre as a fraction of the dial's radius (100 units), whatever the margin.
+    const unitsFromCentre = Math.hypot(dx, dy) / (rect.width / VIEW_SIZE);
+    dragging = pickHand(unitsFromCentre / 100);
     svg.setPointerCapture(event.pointerId);
     svg.classList.add(`dragging-${dragging}`);
     // A first tap may land anywhere on the ring, so it must not be read as passing 12.
@@ -234,6 +265,7 @@ export function createClock(container, { face = 'numbers-ticks', hour = 12, minu
     setTime,
     getTime,
     setFace: drawFace,
+    setMinuteLabels,
     enableDrag,
     disableDrag,
     demonstrate,

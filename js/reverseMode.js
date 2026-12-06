@@ -3,6 +3,7 @@ import { createClock } from './clock.js';
 import { LEVELS } from './difficulty.js';
 import { timeToWords, digital24 } from './timeWords.js';
 import { setHint } from './hints.js';
+import { createMinutesToggle } from './minutesToggle.js';
 
 export function startReverseExercise(container, { level, time, onOutcome, onNext }) {
   const { hour, minute } = time;
@@ -24,7 +25,8 @@ export function startReverseExercise(container, { level, time, onOutcome, onNext
     h('section', { class: 'exercise exercise-reverse' },
       h('p', { class: 'prompt' }, prompt),
       h('p', { class: 'sub' }, 'Dra i visarna. Den korta visaren är timmen och den långa är minuterna.'),
-      clockHolder, actions, feedback),
+      h('div', { class: 'clock-row' }, clockHolder, h('div', { class: 'clock-tools' }, createMinutesToggle(clock))),
+      actions, feedback),
   );
 
   let attempt = 0;

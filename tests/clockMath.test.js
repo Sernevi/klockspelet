@@ -1,8 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  minuteAngle, hourAngle, pointerAngle, angleToMinute, dragMinute, dragHour, pickHand, demoDuration,
+  minuteAngle, hourAngle, pointerAngle, angleToMinute, dragMinute, dragHour, pickHand, demoDuration, hour24Label,
 } from '../js/clockMath.js';
+
+test('24h numbers beside the 12h numbers', () => {
+  assert.equal(hour24Label(0), 24);
+  assert.equal(hour24Label(1), 13);
+  assert.equal(hour24Label(3), 15);
+  assert.equal(hour24Label(11), 23);
+});
 
 test('demonstration runs at a steady speed with a minimum length', () => {
   assert.equal(demoDuration(0), 0);
