@@ -24,12 +24,11 @@ jobs:
           node-version: 22
       - run: npm test
 
-  deploy:
+  # Building and deploying are separate jobs on purpose: deploy-pages looks the artifact up right
+  # away, and in one job it sometimes ran before GitHub had registered the upload.
+  build:
     needs: test
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - name: Build site with versioned file references
@@ -38,5 +37,13 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4
