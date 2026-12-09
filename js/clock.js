@@ -85,6 +85,7 @@ export function createClock(container, { face = 'numbers-ticks', hour = 12, minu
         x, y, class: numbers === 'roman' ? 'num num-roman' : 'num', 'data-pos': i,
         'text-anchor': 'middle', 'dominant-baseline': 'central',
       }, faceLayer);
+      text.style.setProperty('--hue', (i * 30 + 330) % 360); // a rainbow around the dial, pink at the top
       text.textContent = numbers === 'roman' ? ROMAN[i] : String(i === 0 ? 12 : i);
 
       // The matching 24h number (13-24) just inside, to help translate between 12h and 24h.

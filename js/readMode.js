@@ -9,20 +9,29 @@ import { sounds } from './sounds.js';
 import { createMinutesToggle } from './minutesToggle.js';
 
 // A field is one answer the player must give. All fields share the same small interface
-// so the exercise does not care whether it is a button group or a text box. A field calls
-// onCheck() when the player has given an answer; the exercise then asks it to check().
+// so the exercise does not care whether it is a button group or a text box. Nothing is
+// checked until the player presses the field's Spara button (or Enter), so a stray click
+// never counts as an answer. The field then calls onCheck() and the exercise asks it to check().
+function saveButton(label, onClick) {
+  return h('button', {
+    type: 'button', class: 'save', disabled: true, 'aria-label': `Spara svaret: ${label}`, onClick,
+  }, 'Spara');
+}
+
 function choiceField({ key, label, answer, options, check, onCheck }) {
   let selected = null;
+  const save = saveButton(label, () => onCheck());
   const buttons = options.map((text, index) => h('button', {
     type: 'button', class: 'option', 'aria-pressed': 'false',
     onClick: () => {
       selected = text;
       buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === index)));
-      onCheck();
+      save.disabled = false;
     },
   }, text));
   const hint = h('p', { class: 'hint', role: 'status' });
-  const root = h('fieldset', { class: 'field' }, h('legend', {}, label), h('div', { class: 'options' }, buttons), hint);
+  const root = h('fieldset', { class: 'field' },
+    h('legend', {}, label), h('div', { class: 'options' }, buttons), h('div', { class: 'save-row' }, save), hint);
   const chosen = () => buttons[options.indexOf(selected)];
 
   return {
@@ -32,31 +41,44 @@ function choiceField({ key, label, answer, options, check, onCheck }) {
     markOk() {
       chosen().classList.add('ok');
       buttons.forEach((b) => { b.disabled = true; });
+      save.hidden = true;
     },
     markBad(text) {
       chosen().classList.add('bad');
       chosen().disabled = true;
       chosen().setAttribute('aria-pressed', 'false');
       selected = null;
+      save.disabled = true;
       hint.textContent = text;
     },
     reveal() {
       buttons.forEach((b) => { b.disabled = true; });
       buttons[options.indexOf(answer)].classList.add('ok');
+      save.hidden = true;
       hint.textContent = `Rätt svar: ${answer}`;
     },
   };
 }
 
-// Checked when the player leaves the box with a new answer, or presses Enter.
+// The Spara button is only enabled when there is an answer that has not been checked yet, so
+// the same wrong answer cannot be sent twice; change it first. Enter does the same as Spara.
 function textField({ key, label, answer, placeholder, check, inputmode, onCheck, onAdvance }) {
   let locked = false;
   let lastChecked = '';
-  const submitValue = () => {
+  const id = `field-${key}`;
+  const save = saveButton(label, () => submitValue());
+  const refresh = () => {
+    save.disabled = locked || input.value.trim() === '' || input.value === lastChecked;
+  };
+  function submitValue() {
+    if (save.disabled) return;
     lastChecked = input.value;
     onCheck();
-  };
+    refresh();
+    if (locked) onAdvance();
+  }
   const input = h('input', {
+    id,
     type: 'text',
     placeholder,
     inputmode,
@@ -64,19 +86,16 @@ function textField({ key, label, answer, placeholder, check, inputmode, onCheck,
     autocapitalize: 'none',
     spellcheck: 'false',
     lang: 'sv',
-    onBlur: () => {
-      if (!locked && input.value.trim() !== '' && input.value !== lastChecked) submitValue();
-    },
+    onInput: refresh,
     onKeydown: (event) => {
       if (event.key !== 'Enter') return;
       event.preventDefault();
-      if (locked || input.value.trim() === '') return;
       submitValue();
-      if (locked) onAdvance();
     },
   });
   const hint = h('p', { class: 'hint', role: 'status' });
-  const root = h('div', { class: 'field' }, h('label', {}, h('span', { class: 'label-text' }, label), input), hint);
+  const root = h('div', { class: 'field' },
+    h('label', { class: 'label-text', for: id }, label), h('div', { class: 'answer-row' }, input, save), hint);
 
   return {
     key, root, answer, hint,
@@ -88,6 +107,7 @@ function textField({ key, label, answer, placeholder, check, inputmode, onCheck,
       input.classList.remove('bad');
       input.removeAttribute('aria-invalid');
       input.classList.add('ok');
+      save.hidden = true;
     },
     markBad(text) {
       input.classList.add('bad');
@@ -98,6 +118,7 @@ function textField({ key, label, answer, placeholder, check, inputmode, onCheck,
     reveal() {
       locked = true;
       input.readOnly = true;
+      save.hidden = true;
       hint.textContent = `Rätt svar: ${answer}`;
     },
   };
@@ -157,7 +178,7 @@ export function startReadExercise(container, { level, time, onOutcome, onNext })
   container.replaceChildren(
     h('section', { class: 'exercise exercise-read' },
       h('p', { class: 'sub' }, 'Klockan visar två tider på dygnet. Skriv tiden med ord och digitalt både före lunch och efter lunch, till exempel 07:30 och 19:30.'),
-      h('p', { class: 'sub' }, 'Svaret rättas när du väljer, trycker Enter eller går till nästa ruta.'),
+      h('p', { class: 'sub' }, 'Skriv eller välj ditt svar och tryck på Spara när du är säker. Enter fungerar också.'),
       h('div', { class: 'clock-row' }, clockHolder, h('div', { class: 'clock-tools' }, createMinutesToggle(clock), demoButton)),
       demoText, form, feedback),
   );
@@ -185,9 +206,9 @@ export function startReadExercise(container, { level, time, onOutcome, onNext })
     const next = h('button', { type: 'button', class: 'primary', onClick: onNext }, 'Nästa');
     actions.replaceChildren(next);
     next.focus();
-    if (outcome === 'correct') say('Rätt! Bra jobbat!', 'ok');
-    else if (outcome === 'assisted') say('Rätt, med lite hjälp. Bra jobbat!', 'ok');
-    else say(`Det blev inte rätt den här gången. Rätt svar: ${wordsAnswer}, ${morningTime(hour, minute)} och ${afternoonTime(hour, minute)}.`, 'bad');
+    if (outcome === 'correct') say('Rätt! Bra jobbat! 🎉🌟', 'ok');
+    else if (outcome === 'assisted') say('Rätt, med lite hjälp. Bra jobbat! 👏', 'ok');
+    else say(`Det blev inte rätt den här gången, men du lär dig! 💪 Rätt svar: ${wordsAnswer}, ${morningTime(hour, minute)} och ${afternoonTime(hour, minute)}.`, 'bad');
     onOutcome(outcome);
   }
 
@@ -198,14 +219,14 @@ export function startReadExercise(container, { level, time, onOutcome, onNext })
     if (field.check()) {
       field.markOk();
       Object.assign(field, { resolved: true, result: field.attempts === 1 ? 'correct' : 'assisted' });
-      say(field.attempts === 1 ? 'Rätt!' : 'Rätt på andra försöket!', 'ok');
+      say(field.attempts === 1 ? 'Rätt! ✅' : 'Rätt på andra försöket! 👍', 'ok');
     } else if (field.attempts === 1) {
       field.markBad(readHint(field.key, minute));
-      say('Nästan! Läs tipset och försök igen.', 'info');
+      say('Nästan! 🤔 Läs tipset och försök igen.', 'info');
     } else {
       field.reveal();
       Object.assign(field, { resolved: true, result: 'wrong' });
-      say('Rätt svar visas under rutan.', 'bad');
+      say('Rätt svar visas under rutan. 💡', 'bad');
     }
 
     const allDone = fields.every((f) => f.resolved);

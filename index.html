@@ -4,15 +4,31 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Klockspelet: lär dig läsa klockan på svenska med enhörningar och katter.">
-  <meta name="theme-color" content="#7c5cff">
+  <meta name="theme-color" content="#a78bfa">
   <title>Klockspelet</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%8F%B0%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/style.css">
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
+  <!-- Shared gradients used by the clock face (referenced from the stylesheet). -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="clock-rim" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#ff7ab8"/>
+        <stop offset="0.35" stop-color="#a78bfa"/>
+        <stop offset="0.7" stop-color="#60b5ff"/>
+        <stop offset="1" stop-color="#5eead4"/>
+      </linearGradient>
+      <radialGradient id="clock-face-fill" cx="0.5" cy="0.45" r="0.6">
+        <stop offset="0" stop-color="#ffffff"/>
+        <stop offset="0.75" stop-color="#fff7fd"/>
+        <stop offset="1" stop-color="#f3ecff"/>
+      </radialGradient>
+    </defs>
+  </svg>
   <header class="topbar">
-    <h1>Klockspelet</h1>
+    <h1><span aria-hidden="true">🦄</span> Klockspelet <span aria-hidden="true">✨</span></h1>
     <div class="stats">
       <span id="stat-stars" title="Stjärnor">⭐ 0</span>
       <span id="stat-streak" title="Rätt i rad">🔥 0</span>

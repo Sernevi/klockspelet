@@ -51,18 +51,18 @@ export function startReverseExercise(container, { level, time, onOutcome, onNext
     const minuteOk = set.minute === minute;
 
     if (hourOk && minuteOk) {
-      say(attempt === 1 ? 'Rätt! Bra jobbat!' : 'Rätt på andra försöket!', 'ok');
+      say(attempt === 1 ? 'Rätt! Bra jobbat! 🎉🌟' : 'Rätt på andra försöket! 👍', 'ok');
       return finish(attempt === 1 ? 'correct' : 'assisted');
     }
     if (attempt === 1) {
       const hints = [];
       if (!minuteOk) hints.push(setHint('minute', hour, minute));
       if (!hourOk) hints.push(setHint('hour', hour, minute));
-      say(`Nästan! ${hints.join(' ')}`, 'info');
+      say(`Nästan! 🤔 ${hints.join(' ')}`, 'info');
       return undefined;
     }
     clock.setTime(hour, minute);
-    say(`Det blev inte rätt den här gången. Så här ser ${timeToWords(hour, minute)} ut.`, 'bad');
+    say(`Det blev inte rätt den här gången, men du lär dig! 💪 Så här ser ${timeToWords(hour, minute)} ut.`, 'bad');
     return finish('wrong');
   }
 

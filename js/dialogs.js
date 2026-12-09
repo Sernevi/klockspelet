@@ -19,6 +19,21 @@ function makeDialog(className) {
   return dialog;
 }
 
+const CONFETTI = ['🎉', '✨', '💖', '⭐', '🌈', '🎀', '🦄'];
+
+// A shower of emoji that falls down over the reward dialog.
+function confetti() {
+  return h('div', { class: 'confetti', 'aria-hidden': 'true' }, Array.from({ length: 18 }, (_, i) => {
+    const piece = h('span', {}, CONFETTI[i % CONFETTI.length]);
+    piece.style.left = `${Math.round(Math.random() * 92)}%`;
+    piece.style.animationDelay = `${Math.round(Math.random() * 900)}ms`;
+    piece.style.setProperty('--spin', `${Math.round(Math.random() * 480 - 240)}deg`);
+    return piece;
+  }));
+}
+
+const title = (text, emoji) => h('h2', {}, h('span', { class: 'grad' }, text), ` ${emoji}`);
+
 function art(cat) {
   if (cat.kind === 'photo') {
     return h('img', {
@@ -42,7 +57,8 @@ export function createDialogs() {
     const reward = [`+${gained.points} poäng`, gained.stars > 0 ? `+${gained.stars} ⭐` : null].filter(Boolean).join('  ·  ');
 
     catDialog.replaceChildren(
-      h('h2', {}, unicornComplete ? '🦄 Hela enhörningen!' : 'Bra jobbat!'),
+      confetti(),
+      unicornComplete ? title('Hela enhörningen!', '🦄🌈') : title('Bra jobbat!', '🎉'),
       h('figure', { class: 'cat-figure' }, art(cat)),
       h('p', { class: 'cat-name' }, cat.kind === 'photo' ? `Kattras: ${cat.name}` : 'En glad katt!'),
       h('p', { class: 'cat-trivia' }, h('strong', {}, 'Kattfakta: '), cat.trivia),
@@ -58,7 +74,7 @@ export function createDialogs() {
     const earned = new Set(state.badges);
     const close = h('button', { type: 'button', class: 'primary', onClick: () => badgeDialog.close() }, 'Stäng');
     badgeDialog.replaceChildren(
-      h('h2', {}, 'Mina badges'),
+      title('Mina badges', '🏅'),
       h('ul', { class: 'totals' },
         h('li', {}, `⭐ ${state.stars} stjärnor`),
         h('li', {}, `🏆 ${state.points} poäng`),

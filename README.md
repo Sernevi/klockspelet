@@ -18,7 +18,7 @@ Ingen byggnad behövs: ren HTML, CSS och JavaScript.
 ## Hur det fungerar
 
 - **Nivåer:** 8 nivåer, från hela timmar till alla minuter och romerska siffror. 5 rätt i rad första försöket ger högre nivå, 3 fel i rad ger lägre.
-- **Svar:** Ord samt digital tid både "före lunch" (00:00–11:59, t.ex. 04:00) och "efter lunch" (12:00–23:59, t.ex. 16:00), eftersom en analog klocka visar båda. Varje ruta rättas direkt när man väljer, trycker Enter eller går till nästa ruta.
+- **Svar:** Ord samt digital tid både "före lunch" (00:00–11:59, t.ex. 04:00) och "efter lunch" (12:00–23:59, t.ex. 16:00), eftersom en analog klocka visar båda. Varje ruta har en egen **Spara**-knapp (Enter fungerar också): ingenting rättas förrän man trycker på den, så ett felklick någon annanstans räknas aldrig som ett svar.
 - **Fel svar:** Ett tips och ett nytt försök per ruta, sedan visas rätt svar.
 - **Klockans tavla:** Bredvid varje 12-timmarssiffra står motsvarande 24-timmarssiffra (13–24) för att göra det lättare att översätta mellan förmiddag och eftermiddag. Knappen "Visa minuter" visar minutsiffrorna 1–59 runt klockan (dolda från start, och dolda igen för varje ny uppgift).
 - **Animera:** Knappen bredvid klockan spelar upp hur klockan gick fram till tiden, som en vanlig klocka i snabbspolning: visarna startar på hel timme (minutvisaren på 12), minutvisaren går med jämn fart till rätt minut och timvisaren följer med i takt och stannar mellan två siffror (t.ex. nästan vid 3 klockan 2:45).
@@ -35,6 +35,10 @@ Ingen byggnad behövs: ren HTML, CSS och JavaScript.
 | `js/readMode.js`, `js/reverseMode.js` | De två övningstyperna |
 | `js/unicorn.js`, `js/cats.js`, `js/dialogs.js`, `js/rewards.js`, `js/sounds.js` | Belöningar och ljud |
 | `data/cats.json` | Kattraser med svensk fakta |
+
+## Utseende
+
+Pastellfärger, regnbågsklocka med färgglada siffror, godisknappar, konfetti när man svarar rätt och en enhörning under en regnbåge. Typsnittet [Fredoka](https://github.com/hafontia/Fredoka-One) ligger med i `css/fonts/` (SIL Open Font License, se `css/fonts/OFL.txt`), så inget hämtas från Google vid körning.
 
 ## Katter och integritet
 

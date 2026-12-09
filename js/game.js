@@ -62,7 +62,7 @@ export function createGame(app, initialState, cats) {
     tabs.forEach((tab, i) => tab.setAttribute('aria-pressed', String(Object.keys(MODES)[i] === mode)));
     levelName.textContent = `Nivå ${progress.level + 1}: ${LEVELS[progress.level].name}`;
     const filled = Math.min(progress.levelRun, PROMOTE_AFTER);
-    dots.textContent = '●'.repeat(filled) + '○'.repeat(PROMOTE_AFTER - filled);
+    dots.textContent = '★'.repeat(filled) + '☆'.repeat(PROMOTE_AFTER - filled);
     document.getElementById('stat-streak').textContent = `🔥 ${progress.streak}`;
     document.getElementById('stat-stars').textContent = `⭐ ${state.stars}`;
   }
@@ -97,7 +97,7 @@ export function createGame(app, initialState, cats) {
     saveState(state);
 
     if (result.change === 'up') notice.textContent = `🎉 Ny nivå! Nu övar vi: ${LEVELS[progress.level].name}`;
-    if (result.change === 'down') notice.textContent = `Vi övar lite mer på: ${LEVELS[progress.level].name}`;
+    if (result.change === 'down') notice.textContent = `💪 Vi övar lite mer på: ${LEVELS[progress.level].name}`;
     renderStatus();
 
     if (result.streakBroken) unicorn.sparkleAway();
