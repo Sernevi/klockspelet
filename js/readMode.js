@@ -175,12 +175,15 @@ export function startReadExercise(container, { level, time, onOutcome, onNext })
   }, '▶ Animera');
   const demoText = h('p', { class: 'demo-caption', role: 'status' });
 
+  // The clock and the answers sit side by side in landscape (see the stylesheet).
   container.replaceChildren(
     h('section', { class: 'exercise exercise-read' },
-      h('p', { class: 'sub' }, 'Klockan visar två tider på dygnet. Skriv tiden med ord och digitalt både före lunch och efter lunch, till exempel 07:30 och 19:30.'),
-      h('p', { class: 'sub' }, 'Skriv eller välj ditt svar och tryck på Spara när du är säker. Enter fungerar också.'),
-      h('div', { class: 'clock-row' }, clockHolder, h('div', { class: 'clock-tools' }, createMinutesToggle(clock), demoButton)),
-      demoText, form, feedback),
+      h('div', { class: 'exercise-body' },
+        h('div', { class: 'clock-row' }, clockHolder, h('div', { class: 'clock-tools' }, createMinutesToggle(clock), demoButton)),
+        h('div', { class: 'exercise-main' },
+          h('p', { class: 'sub' }, 'Klockan visar två tider på dygnet. Skriv tiden med ord och digitalt både före lunch och efter lunch, till exempel 07:30 och 19:30.'),
+          h('p', { class: 'sub' }, 'Skriv eller välj ditt svar och tryck på Spara när du är säker. Enter fungerar också.'),
+          demoText, form, feedback))),
   );
 
   async function playDemo() {

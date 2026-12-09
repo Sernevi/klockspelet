@@ -199,6 +199,13 @@ button:disabled { cursor: default; }
 .prompt { text-align: center; font-weight: 700; margin: 0; font-size: 1.5em; color: var(--accent-dark); }
 .sub { text-align: center; margin: 0; font-size: 0.9em; opacity: 0.85; }
 
+/* Portrait: instructions, then the clock, then the answers, all in one column. */
+.exercise-body { display: grid; gap: 0.9rem; }
+.exercise-main { display: contents; }
+.exercise-main > .sub { order: 1; }
+.exercise-body > .clock-row { order: 2; }
+.exercise-main > :not(.sub) { order: 3; }
+
 .field { border: 0; padding: 0; margin: 0 0 0.5rem; min-width: 0; }
 .field legend, .label-text { display: block; font-weight: 600; margin-bottom: 0.3rem; padding: 0; color: var(--accent-dark); }
 .field input {
@@ -403,6 +410,63 @@ button:focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
   .exercise { padding: 0.8rem; border-radius: 24px; }
   .primary { width: 100%; }
   .actions { padding: 0 0.5rem; }
+}
+
+/*
+ * Landscape (an iPad held sideways): the clock stays on the left, always in view, with the
+ * instructions and answer boxes on the right. The top row is squeezed into one compact line.
+ * --vvh is the visible page height (set in main.js) so the clock also fits above the keyboard.
+ */
+@media (orientation: landscape) and (min-width: 700px) {
+  #app {
+    max-width: 1140px;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "tabs level unicorn" "notice notice unicorn" "stage stage stage";
+    column-gap: 0.75rem;
+    row-gap: 0.4rem;
+    align-items: center;
+    padding: 0.7rem 1rem 1rem;
+  }
+  .tabs { grid-area: tabs; margin: 0; }
+  .levelbar { grid-area: level; margin: 0; }
+  .notice { grid-area: notice; margin: 0; min-height: 0; }
+  .notice:empty { display: none; }
+  .stage { grid-area: stage; }
+
+  .unicorn-card {
+    grid-area: unicorn;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0.3rem 0.9rem;
+  }
+  .unicorn-stage { width: 84px; }
+  .unicorn-caption { max-width: 5.5rem; font-size: 0.75em; line-height: 1.2; text-align: left; }
+
+  .exercise { gap: 0.6rem; padding: 0.8rem 1rem; }
+  .exercise-body { display: flex; align-items: flex-start; gap: 1.25rem; }
+  .exercise-body > .clock-row {
+    order: 0;
+    flex: 0 0 auto;
+    flex-direction: column;
+    gap: 0.5rem;
+    position: sticky;
+    top: 0.5rem;
+  }
+  .clock-tools { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+  .clock { width: min(46vw, clamp(260px, calc(var(--vvh, 100vh) - 17rem), 440px)); }
+  /* The question line above the clock in the set-the-clock mode takes a little extra room. */
+  .exercise-reverse .clock { width: min(46vw, clamp(260px, calc(var(--vvh, 100vh) - 20.5rem), 440px)); }
+
+  .exercise-main { display: grid; gap: 0.7rem; flex: 1 1 0; min-width: 0; }
+  .exercise-main > * { order: 0; }
+  .exercise-main > .sub { text-align: left; font-size: 0.8em; }
+  .field { margin: 0 0 0.45rem; }
+  .options { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+  .actions { justify-content: flex-start; }
+  .primary { width: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -24,9 +24,11 @@ export function startReverseExercise(container, { level, time, onOutcome, onNext
   container.replaceChildren(
     h('section', { class: 'exercise exercise-reverse' },
       h('p', { class: 'prompt' }, prompt),
-      h('p', { class: 'sub' }, 'Dra i visarna. Den korta visaren är timmen och den långa är minuterna.'),
-      h('div', { class: 'clock-row' }, clockHolder, h('div', { class: 'clock-tools' }, createMinutesToggle(clock))),
-      actions, feedback),
+      h('div', { class: 'exercise-body' },
+        h('div', { class: 'clock-row' }, clockHolder, h('div', { class: 'clock-tools' }, createMinutesToggle(clock))),
+        h('div', { class: 'exercise-main' },
+          h('p', { class: 'sub' }, 'Dra i visarna. Den korta visaren är timmen och den långa är minuterna.'),
+          actions, feedback))),
   );
 
   let attempt = 0;
