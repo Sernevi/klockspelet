@@ -19,7 +19,7 @@ Ingen byggnad behövs: ren HTML, CSS och JavaScript.
 
 ## Hur det fungerar
 
-- **Nivåer:** 8 nivåer, från hela timmar till alla minuter och romerska siffror. 5 rätt i rad första försöket ger högre nivå, 3 fel i rad ger lägre.
+- **Nivåer:** Välj en av 8 fasta nivåer, från hela timmar till alla minuter och romerska siffror, eller välj automatisk nivå. Automatiskt ger 5 rätt i rad på första försöket högre nivå och 3 fel i rad lägre. Att välja en annan nivå startar en ny uppgift utan att nollställa poäng, serie eller räknare. Valet sparas och gäller båda versionerna.
 - **Svar:** Digital tid både "före lunch" (00:00–11:59, t.ex. 04:00) och "efter lunch" (12:00–23:59, t.ex. 16:00), eftersom en analog klocka visar båda. Varje ruta har en egen **Spara**-knapp (Enter fungerar också): ingenting rättas förrän man trycker på den, så ett felklick någon annanstans räknas aldrig som ett svar.
 - **Liggande surfplatta:** I liggande läge (t.ex. iPad) står klockan till vänster och svarsrutorna till höger, så att båda syns samtidigt utan att scrolla. Klockan är "klistrad" och anpassas efter den synliga höjden, också när tangentbordet är uppe. Stående läge är som förut.
 - **Fel svar:** Ett tips och ett nytt försök per ruta, sedan visas rätt svar.

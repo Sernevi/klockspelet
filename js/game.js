@@ -20,7 +20,11 @@ const REWARD_DELAY_MS = 900;
 const sleep = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 
 export function createGame(app, initialState, cats) {
-  let state = { ...initialState, version: initialState.version === 'n' ? 'n' : 'i' };
+  let state = {
+    ...initialState,
+    version: initialState.version === 'n' ? 'n' : 'i',
+    difficultyMode: initialState.difficultyMode === 'manual' ? 'manual' : 'auto',
+  };
   let progress = newProgress(state.level);
   let mode = 'read';
   let prev = null;
@@ -44,6 +48,27 @@ export function createGame(app, initialState, cats) {
   }, label));
   const levelName = h('span', { class: 'level-name' });
   const dots = h('span', { class: 'level-dots', 'aria-hidden': 'true' });
+  const levelSelect = h('select', {
+    id: 'difficulty-select',
+    onChange: () => {
+      const selected = levelSelect.value;
+      const level = selected === 'auto' ? progress.level : LEVELS.findIndex((_, i) => String(i) === selected);
+      if (level < 0) throw new Error(`Invalid difficulty level: ${selected}`);
+      const levelChanged = level !== progress.level;
+      progress = { ...progress, level, levelRun: 0, wrongRun: 0 };
+      state = { ...state, level, difficultyMode: selected === 'auto' ? 'auto' : 'manual' };
+      stateStorageError = !saveState(state);
+      if (levelChanged) {
+        next();
+        levelSelect.focus();
+        notice.textContent = 'En ny uppgift på vald nivå.';
+      } else {
+        renderStatus();
+      }
+    },
+  },
+  h('option', { value: 'auto' }, 'Automatisk nivå'),
+  LEVELS.map((level, i) => h('option', { value: String(i) }, `Nivå ${i + 1}: ${level.name}`)));
   const notice = h('p', { class: 'notice', role: 'status' });
   const counterText = h('span', { 'aria-live': 'polite' });
   const counterWarning = h('p', { class: 'counter-warning', role: 'status' });
@@ -64,7 +89,9 @@ export function createGame(app, initialState, cats) {
     h('div', { class: 'challenge-counter' }, counterText, resetCounter),
     counterWarning,
     h('nav', { class: 'tabs', 'aria-label': 'Välj övning' }, tabs),
-    h('div', { class: 'levelbar' }, levelName, dots),
+    h('div', { class: 'levelbar' },
+      h('div', { class: 'difficulty-control' }, h('label', { for: 'difficulty-select' }, 'Svårighet:'), levelSelect),
+      h('div', { class: 'level-status' }, levelName, dots)),
     mascotHolder, notice, stage,
   );
   document.getElementById('open-badges')?.addEventListener('click', () => dialogs.showBadges(state));
@@ -122,6 +149,8 @@ export function createGame(app, initialState, cats) {
   function renderStatus() {
     tabs.forEach((tab, i) => tab.setAttribute('aria-pressed', String(Object.keys(MODES)[i] === mode)));
     levelName.textContent = `Nivå ${progress.level + 1}: ${LEVELS[progress.level].name}`;
+    levelSelect.value = state.difficultyMode === 'auto' ? 'auto' : String(progress.level);
+    dots.hidden = state.difficultyMode !== 'auto';
     const filled = Math.min(progress.levelRun, PROMOTE_AFTER);
     dots.textContent = '★'.repeat(filled) + '☆'.repeat(PROMOTE_AFTER - filled);
     document.getElementById('stat-streak').textContent = `🔥 ${progress.streak}`;
@@ -167,7 +196,7 @@ export function createGame(app, initialState, cats) {
 
   function handleOutcome(outcome) {
     const exerciseLevel = progress.level;
-    const result = applyOutcome(progress, outcome);
+    const result = applyOutcome(progress, outcome, state.difficultyMode === 'auto');
     progress = result.progress;
 
     const reward = applyReward(state, {

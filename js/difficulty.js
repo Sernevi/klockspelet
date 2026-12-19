@@ -29,24 +29,24 @@ export const newProgress = (level = 0) => ({
  * outcome: 'correct' (right on the first try), 'assisted' (right on the retry)
  * or 'wrong' (answer had to be revealed). Assisted answers leave everything unchanged.
  */
-export function applyOutcome(progress, outcome) {
+export function applyOutcome(progress, outcome, automatic = true) {
   const previousStreak = progress.streak;
   let next = { ...progress };
   let change = null;
 
   if (outcome === 'correct') {
     next.streak += 1;
-    next.levelRun += 1;
+    if (automatic) next.levelRun += 1;
     next.wrongRun = 0;
-    if (next.levelRun >= PROMOTE_AFTER && next.level < MAX_LEVEL) {
+    if (automatic && next.levelRun >= PROMOTE_AFTER && next.level < MAX_LEVEL) {
       next = { ...next, level: next.level + 1, levelRun: 0 };
       change = 'up';
     }
   } else if (outcome === 'wrong') {
     next.streak = 0;
     next.levelRun = 0;
-    next.wrongRun += 1;
-    if (next.wrongRun >= DEMOTE_AFTER && next.level > 0) {
+    if (automatic) next.wrongRun += 1;
+    if (automatic && next.wrongRun >= DEMOTE_AFTER && next.level > 0) {
       next = { ...next, level: next.level - 1, wrongRun: 0 };
       change = 'down';
     }

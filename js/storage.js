@@ -14,6 +14,7 @@ export const defaultState = () => ({
   badges: [],
   muted: false,
   version: 'i',
+  difficultyMode: 'auto',
 });
 
 export function loadState(storage = globalThis.localStorage) {

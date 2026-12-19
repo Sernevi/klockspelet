@@ -57,3 +57,15 @@ test('older progress defaults to I-version and switching versions preserves the 
   assert.equal(switched.version, 'n');
   assert.deepEqual([switched.stars, switched.points, switched.solved], [17, 240, 11]);
 });
+
+test('difficulty choice defaults to automatic and persists with existing progress', () => {
+  const storage = memoryStorage();
+  storage.setItem('klockspelet:v1', JSON.stringify({ level: 6, stars: 17, solved: 11 }));
+  const old = loadState(storage);
+  assert.equal(old.difficultyMode, 'auto');
+  assert.equal(saveState({ ...old, level: 1, difficultyMode: 'manual' }, storage), true);
+  const saved = loadState(storage);
+  assert.equal(saved.difficultyMode, 'manual');
+  assert.equal(saved.level, 1);
+  assert.deepEqual([saved.stars, saved.solved], [17, 11]);
+});

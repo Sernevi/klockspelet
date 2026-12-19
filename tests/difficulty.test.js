@@ -60,6 +60,22 @@ test('never promotes past the last level', () => {
   assert.equal(p.level, MAX_LEVEL);
 });
 
+test('a fixed level does not change after correct or wrong answers, while the streak still works', () => {
+  let p = newProgress(3);
+  for (let i = 0; i < PROMOTE_AFTER + 1; i++) p = applyOutcome(p, 'correct', false).progress;
+  assert.equal(p.level, 3);
+  assert.equal(p.streak, PROMOTE_AFTER + 1);
+  assert.equal(p.levelRun, 0);
+
+  const wrong = applyOutcome(p, 'wrong', false);
+  assert.equal(wrong.streakBroken, true);
+  p = wrong.progress;
+  for (let i = 1; i < DEMOTE_AFTER + 1; i++) p = applyOutcome(p, 'wrong', false).progress;
+  assert.equal(p.level, 3);
+  assert.equal(p.streak, 0);
+  assert.equal(p.wrongRun, 0);
+});
+
 test('picked times respect the level and avoid repeating the previous time', () => {
   const rng = seeded(1);
   let prev = null;
