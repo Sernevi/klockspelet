@@ -34,7 +34,7 @@ class Element {
   }
 }
 
-test('only touching a hand moves the clock, even when both hands overlap', () => {
+function withClock(run) {
   const previousDocument = globalThis.document;
   globalThis.document = { createElementNS: () => new Element() };
   try {
@@ -45,7 +45,26 @@ test('only touching a hand moves the clock, even when both hands overlap', () =>
     const hour = svg.children.find((child) => child.classList.contains('hand-hit-hour'));
     const minute = svg.children.find((child) => child.classList.contains('hand-hit-minute'));
     clock.enableDrag(() => {}, { snap: 15 });
+    run({ clock, svg, face, hour, minute });
+  } finally {
+    if (previousDocument === undefined) delete globalThis.document;
+    else globalThis.document = previousDocument;
+  }
+}
 
+function drag(svg, hand, start, end, radius = 30) {
+  const point = (angle) => {
+    const radians = angle * Math.PI / 180;
+    return [112 + radius * Math.sin(radians), 112 - radius * Math.cos(radians)];
+  };
+  svg.dispatch('pointerdown', hand, ...point(start));
+  const steps = Math.ceil(Math.abs(end - start) / 10);
+  for (let i = 1; i <= steps; i++) svg.dispatch('pointermove', svg, ...point(start + (end - start) * i / steps));
+  svg.dispatch('pointerup', svg, ...point(end));
+}
+
+test('only touching a hand moves the clock, even when both hands overlap', () => {
+  withClock(({ clock, svg, face, hour, minute }) => {
     svg.dispatch('pointerdown', face, 50, 112);
     svg.dispatch('pointermove', face, 112, 50);
     assert.deepEqual(clock.getTime(), { hour: 0, minute: 0 });
@@ -64,8 +83,59 @@ test('only touching a hand moves the clock, even when both hands overlap', () =>
     svg.dispatch('pointerdown', minute, 112, 44);
     svg.dispatch('pointermove', svg, 112, 180);
     assert.deepEqual(clock.getTime(), { hour: 3, minute: 15 });
-  } finally {
-    if (previousDocument === undefined) delete globalThis.document;
-    else globalThis.document = previousDocument;
-  }
+  });
+});
+
+test('hands move independently and linking aligns the hour hand to the minute hand', () => {
+  withClock(({ clock, svg, hour, minute }) => {
+    clock.setTime(2, 0);
+    drag(svg, hour, 60, 75);
+    assert.equal(clock.getHourPosition(), 150);
+    assert.equal(clock.getTime().minute, 0);
+
+    drag(svg, minute, 0, 90, 68);
+    assert.equal(clock.getHourPosition(), 150);
+    assert.equal(clock.getTime().minute, 15);
+
+    clock.setLinked(true);
+    assert.equal(clock.getHourPosition(), 135);
+    assert.equal(clock.getTime().minute, 15);
+    drag(svg, hour, 67.5, 90);
+    assert.equal(clock.getHourPosition(), 180);
+    assert.equal(clock.getTime().minute, 0);
+
+    drag(svg, minute, 0, -90, 68);
+    assert.equal(clock.getHourPosition(), 165);
+    assert.equal(clock.getTime().minute, 45);
+  });
+});
+
+test('linked hands follow multiple turns in both directions across 12', () => {
+  withClock(({ clock, svg, hour, minute }) => {
+    clock.setTime(11, 45);
+    clock.setLinked(true);
+    drag(svg, hour, 352.5, 382.5);
+    assert.equal(clock.getHourPosition(), 45);
+    assert.equal(clock.getTime().minute, 45);
+    drag(svg, hour, 22.5, -37.5);
+    assert.equal(clock.getHourPosition(), 645);
+    assert.equal(clock.getTime().minute, 45);
+    drag(svg, minute, 270, 990, 68);
+    assert.equal(clock.getHourPosition(), 45);
+    assert.equal(clock.getTime().minute, 45);
+  });
+});
+
+test('linked hands move in one-minute steps while dragging, then snap to the level', () => {
+  withClock(({ clock, svg, hour }) => {
+    clock.setLinked(true);
+    svg.dispatch('pointerdown', hour, 112, 82);
+    const radians = 3 * Math.PI / 180;
+    svg.dispatch('pointermove', svg, 112 + 30 * Math.sin(radians), 112 - 30 * Math.cos(radians));
+    assert.equal(clock.getHourPosition(), 6);
+    assert.equal(clock.getTime().minute, 6);
+    svg.dispatch('pointerup', svg, 112, 82);
+    assert.equal(clock.getHourPosition(), 0);
+    assert.equal(clock.getTime().minute, 0);
+  });
 });

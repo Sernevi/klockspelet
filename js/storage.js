@@ -15,6 +15,7 @@ export const defaultState = () => ({
   muted: false,
   version: 'i',
   difficultyMode: 'auto',
+  linkedHands: false,
 });
 
 export function loadState(storage = globalThis.localStorage) {

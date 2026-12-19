@@ -69,3 +69,14 @@ test('difficulty choice defaults to automatic and persists with existing progres
   assert.equal(saved.level, 1);
   assert.deepEqual([saved.stars, saved.solved], [17, 11]);
 });
+
+test('linked hands default to off and the choice persists with progress', () => {
+  const storage = memoryStorage();
+  storage.setItem('klockspelet:v1', JSON.stringify({ stars: 17, solved: 11 }));
+  const old = loadState(storage);
+  assert.equal(old.linkedHands, false);
+  assert.equal(saveState({ ...old, linkedHands: true }, storage), true);
+  const saved = loadState(storage);
+  assert.equal(saved.linkedHands, true);
+  assert.deepEqual([saved.stars, saved.solved], [17, 11]);
+});

@@ -4,8 +4,9 @@ import { LEVELS } from './difficulty.js';
 import { timeToWords, digital24 } from './timeWords.js';
 import { setHint } from './hints.js';
 import { createMinutesToggle } from './minutesToggle.js';
+import { hourHandMatches } from './clockMath.js';
 
-export function startReverseExercise(container, { level, time, onOutcome, onNext }) {
+export function startReverseExercise(container, { level, time, onOutcome, onNext, linkedHands, onLinkChange }) {
   const { hour, minute } = time;
   const config = LEVELS[level];
 
@@ -16,6 +17,11 @@ export function startReverseExercise(container, { level, time, onOutcome, onNext
   const clockHolder = h('div', { class: 'clock-holder' });
   const clock = createClock(clockHolder, { face: config.face, hour: 0, minute: 0 });
   clock.enableDrag(() => {}, { snap: config.snap });
+  clock.setLinked(linkedHands);
+  const linkCheckbox = h('input', {
+    type: 'checkbox', id: 'link-hands', checked: linkedHands,
+    onChange: () => { clock.setLinked(linkCheckbox.checked); onLinkChange(linkCheckbox.checked); },
+  });
 
   const feedback = h('p', { class: 'feedback', role: 'status' });
   const check = h('button', { type: 'button', class: 'primary', onClick: handleCheck }, 'Klar');
@@ -28,6 +34,7 @@ export function startReverseExercise(container, { level, time, onOutcome, onNext
         h('div', { class: 'clock-row' }, clockHolder, h('div', { class: 'clock-tools' }, createMinutesToggle(clock))),
         h('div', { class: 'exercise-main' },
           h('p', { class: 'sub' }, 'Dra i visarna för att ställa tiden. Den korta visaren är timmen och den långa är minuterna. Scrolla genom att dra på urtavlan.'),
+          h('label', { class: 'link-hands', for: 'link-hands' }, linkCheckbox, 'Koppla ihop visarna'),
           actions, feedback))),
   );
 
@@ -40,6 +47,7 @@ export function startReverseExercise(container, { level, time, onOutcome, onNext
 
   function finish(outcome) {
     clock.disableDrag();
+    linkCheckbox.disabled = true;
     const next = h('button', { type: 'button', class: 'primary', onClick: onNext }, 'Nästa');
     actions.replaceChildren(next);
     next.focus();
@@ -49,7 +57,7 @@ export function startReverseExercise(container, { level, time, onOutcome, onNext
   function handleCheck() {
     attempt += 1;
     const set = clock.getTime();
-    const hourOk = set.hour === hour % 12;
+    const hourOk = hourHandMatches(clock.getHourPosition(), hour, minute);
     const minuteOk = set.minute === minute;
 
     if (hourOk && minuteOk) {

@@ -1,5 +1,5 @@
 import {
-  hourAngle, minuteAngle, pointerAngle, angleToMinute, dragMinute, dragHour, demoDuration, hour24Label,
+  hourAngle, minuteAngle, pointerAngle, wrap, angleDelta, demoDuration, hour24Label,
 } from './clockMath.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -35,7 +35,7 @@ const polar = (angle, radius) => {
 
 /**
  * Creates an SVG analogue clock inside `container`.
- * Returns { setTime, getTime, setFace, setMinuteLabels, enableDrag, disableDrag, demonstrate, destroy }.
+ * Returns methods for setting and reading the clock, controlling dragging and playing a demonstration.
  */
 export function createClock(container, { face = 'numbers-ticks', hour = 12, minute = 0 } = {}) {
   const svg = el('svg', {
@@ -51,8 +51,14 @@ export function createClock(container, { face = 'numbers-ticks', hour = 12, minu
   const minuteHit = el('line', { x1: 100, y1: 42, x2: 100, y2: 25, class: 'hand-hit hand-hit-minute', 'data-hand': 'minute' }, svg);
   container.appendChild(svg);
 
-  let time = { hour: hour % 12, minute };
+  let hourPosition = wrap(hour, 12) * 60 + minute;
+  let minutePosition = minute;
+  let linked = false;
   let dragging = null;
+  let lastAngle = 0;
+  let dragPosition = 0;
+  let dragStartMinute = 0;
+  let dragStartHour = 0;
   let onChange = null;
   let step = 1;
 
@@ -102,42 +108,57 @@ export function createClock(container, { face = 'numbers-ticks', hour = 12, minu
   }
 
   function render() {
-    hourHand.style.transform = hourHit.style.transform = `rotate(${hourAngle(time.hour, time.minute)}deg)`;
-    minuteHand.style.transform = minuteHit.style.transform = `rotate(${minuteAngle(time.minute)}deg)`;
-    const h = time.hour || 12;
-    const help = svg.classList.contains('draggable')
-      ? '. Dra i visarna, eller använd piltangenterna för minuter och PageUp och PageDown för timmar.'
-      : '';
-    svg.setAttribute('aria-label', `Analog klocka, ${h} timmar och ${time.minute} minuter${help}`);
+    hourHand.style.transform = hourHit.style.transform = `rotate(${hourPosition / 2}deg)`;
+    minuteHand.style.transform = minuteHit.style.transform = `rotate(${minuteAngle(minutePosition)}deg)`;
+    const h = Math.floor(hourPosition / 60) || 12;
+    const label = svg.classList.contains('draggable')
+      ? `Analog klocka. Timvisaren står ${hourPosition % 60} minuter efter ${h}, minutvisaren på ${minutePosition} minuter. Dra i visarna, eller använd piltangenterna för minutvisaren och PageUp och PageDown för timvisaren.`
+      : `Analog klocka, ${h} timmar och ${minutePosition} minuter`;
+    svg.setAttribute('aria-label', label);
   }
 
   function setTime(h, m) {
-    time = { hour: ((h % 12) + 12) % 12, minute: m };
+    hourPosition = wrap(h, 12) * 60 + m;
+    minutePosition = m;
     render();
   }
 
-  function applyPointer(event, { carry = true } = {}) {
+  function pointerEventAngle(event) {
     const rect = svg.getBoundingClientRect();
     const dx = event.clientX - (rect.left + rect.width / 2);
     const dy = event.clientY - (rect.top + rect.height / 2);
-    const angle = pointerAngle(dx, dy);
+    return pointerAngle(dx, dy);
+  }
+
+  function applyDragPosition(snap) {
+    const snapped = Math.round(dragPosition / snap) * snap;
     if (dragging === 'minute') {
-      const minute = angleToMinute(angle, step);
-      time = carry ? dragMinute(time, minute) : { hour: time.hour, minute };
+      minutePosition = wrap(snapped, 60);
+      if (linked) hourPosition = wrap(dragStartHour + snapped - dragStartMinute, 720);
     } else {
-      time = dragHour(time, angle);
+      hourPosition = wrap(snapped, 720);
+      if (linked) minutePosition = hourPosition % 60;
     }
     render();
     onChange?.(getTime());
   }
 
+  function applyPointer(event) {
+    const angle = pointerEventAngle(event);
+    dragPosition += angleDelta(lastAngle, angle) / (dragging === 'minute' ? 6 : 0.5);
+    lastAngle = angle;
+    applyDragPosition(linked ? 1 : step);
+  }
+
   function onPointerDown(event) {
     if (dragging || event.button !== 0 || !event.target.classList.contains('hand-hit')) return;
     dragging = event.target.dataset.hand;
+    lastAngle = pointerEventAngle(event);
+    dragPosition = dragging === 'minute' ? minutePosition : hourPosition;
+    dragStartMinute = minutePosition;
+    dragStartHour = hourPosition;
     svg.setPointerCapture(event.pointerId);
     svg.classList.add(`dragging-${dragging}`);
-    // The initial touch must not be read as passing 12.
-    applyPointer(event, { carry: false });
   }
 
   function onPointerMove(event) {
@@ -146,23 +167,24 @@ export function createClock(container, { face = 'numbers-ticks', hour = 12, minu
 
   function endDrag(event) {
     if (!dragging) return;
+    if (linked) applyDragPosition(step);
     svg.classList.remove(`dragging-${dragging}`);
     dragging = null;
     if (svg.hasPointerCapture(event.pointerId)) svg.releasePointerCapture(event.pointerId);
   }
 
   function onKeyDown(event) {
-    const moves = {
-      ArrowRight: () => dragMinute(time, (time.minute + step) % 60),
-      ArrowUp: () => dragMinute(time, (time.minute + step) % 60),
-      ArrowLeft: () => dragMinute(time, (time.minute - step + 60) % 60),
-      ArrowDown: () => dragMinute(time, (time.minute - step + 60) % 60),
-      PageUp: () => ({ hour: (time.hour + 1) % 12, minute: time.minute }),
-      PageDown: () => ({ hour: (time.hour + 11) % 12, minute: time.minute }),
-    };
-    if (!moves[event.key]) return;
+    const moves = { ArrowRight: step, ArrowUp: step, ArrowLeft: -step, ArrowDown: -step, PageUp: step, PageDown: -step };
+    const change = moves[event.key];
+    if (change === undefined) return;
     event.preventDefault();
-    time = moves[event.key]();
+    if (event.key.startsWith('Arrow')) {
+      minutePosition = wrap(minutePosition + change, 60);
+      if (linked) hourPosition = wrap(hourPosition + change, 720);
+    } else {
+      hourPosition = wrap(hourPosition + change, 720);
+      if (linked) minutePosition = hourPosition % 60;
+    }
     render();
     onChange?.(getTime());
   }
@@ -192,8 +214,16 @@ export function createClock(container, { face = 'numbers-ticks', hour = 12, minu
     render();
   }
 
+  function setLinked(value) {
+    linked = value;
+    if (linked) hourPosition = Math.floor(hourPosition / 60) * 60 + minutePosition;
+    render();
+    onChange?.(getTime());
+  }
+
   // Hour is 0-11; the 12h display cannot tell AM from PM.
-  const getTime = () => ({ ...time });
+  const getTime = () => ({ hour: Math.floor(hourPosition / 60), minute: minutePosition });
+  const getHourPosition = () => hourPosition;
 
   let demo = null; // the running demonstration: { frame, resolve }
 
@@ -263,6 +293,8 @@ export function createClock(container, { face = 'numbers-ticks', hour = 12, minu
   return {
     setTime,
     getTime,
+    getHourPosition,
+    setLinked,
     setFace: drawFace,
     setMinuteLabels,
     enableDrag,

@@ -236,6 +236,12 @@ export function createGame(app, initialState, cats) {
     prev = pickTime(progress.level, Math.random, prev);
     current = MODES[mode].start(stage, {
       level: progress.level, time: prev, onOutcome: handleOutcome, onNext: next,
+      linkedHands: state.linkedHands === true,
+      onLinkChange: (linkedHands) => {
+        state = { ...state, linkedHands };
+        stateStorageError = !saveState(state);
+        renderStatus();
+      },
     });
     renderStatus();
   }

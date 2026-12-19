@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  minuteAngle, hourAngle, pointerAngle, angleToMinute, dragMinute, dragHour, demoDuration, hour24Label,
+  minuteAngle, hourAngle, pointerAngle, angleDelta, hourHandMatches, demoDuration, hour24Label,
 } from '../js/clockMath.js';
 
 test('24h numbers beside the 12h numbers', () => {
@@ -33,24 +33,17 @@ test('pointer angle is clockwise from 12', () => {
   assert.equal(pointerAngle(-1, 0), 270);
 });
 
-test('angle to minute snaps and wraps', () => {
-  assert.equal(angleToMinute(90), 15);
-  assert.equal(angleToMinute(359), 0);
-  assert.equal(angleToMinute(92, 5), 15);
-  assert.equal(angleToMinute(357, 5), 0);
+test('angle changes preserve direction across 12', () => {
+  assert.equal(angleDelta(359, 1), 2);
+  assert.equal(angleDelta(1, 359), -2);
 });
 
-test('dragging the minute hand across 12 changes the hour', () => {
-  assert.deepEqual(dragMinute({ hour: 3, minute: 55 }, 2), { hour: 4, minute: 2 });
-  assert.deepEqual(dragMinute({ hour: 3, minute: 2 }, 58), { hour: 2, minute: 58 });
-  assert.deepEqual(dragMinute({ hour: 0, minute: 2 }, 58), { hour: 11, minute: 58 });
-  assert.deepEqual(dragMinute({ hour: 11, minute: 58 }, 3), { hour: 0, minute: 3 });
-  assert.deepEqual(dragMinute({ hour: 3, minute: 10 }, 20), { hour: 3, minute: 20 });
-});
-
-test('dragging the hour hand keeps the minute', () => {
-  assert.deepEqual(dragHour({ minute: 0 }, 90), { hour: 3, minute: 0 });
-  assert.deepEqual(dragHour({ minute: 30 }, 105), { hour: 3, minute: 30 });
-  assert.deepEqual(dragHour({ minute: 0 }, 359), { hour: 0, minute: 0 });
-  assert.deepEqual(dragHour({ minute: 45 }, 5), { hour: 11, minute: 45 });
+test('hour hand accepts positions within 15 minutes, including across 12', () => {
+  assert.equal(hourHandMatches(135, 2, 30), true);
+  assert.equal(hourHandMatches(165, 2, 30), true);
+  assert.equal(hourHandMatches(134, 2, 30), false);
+  assert.equal(hourHandMatches(166, 2, 30), false);
+  assert.equal(hourHandMatches(0, 11, 55), true);
+  assert.equal(hourHandMatches(705, 0, 0), true);
+  assert.equal(hourHandMatches(704, 0, 0), false);
 });

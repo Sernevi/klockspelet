@@ -9,24 +9,16 @@ export function pointerAngle(dx, dy) {
   return (deg + 360) % 360;
 }
 
-export function angleToMinute(angle, step = 1) {
-  const minute = Math.round(angle / 6 / step) * step;
-  return minute % 60;
+export const wrap = (value, range) => ((value % range) + range) % range;
+
+export function angleDelta(previous, current) {
+  return wrap(current - previous + 180, 360) - 180;
 }
 
-// Moves the minute hand to a new minute and carries the hour over when it passes 12.
-export function dragMinute({ hour, minute }, newMinute) {
-  const diff = newMinute - minute;
-  let h = hour;
-  if (diff < -30) h = (hour + 1) % 12;
-  else if (diff > 30) h = (hour + 11) % 12;
-  return { hour: h, minute: newMinute };
-}
-
-// The hour hand also moves with the minutes, so subtract that part before snapping.
-export function dragHour({ minute }, angle) {
-  const hour = Math.round((angle - minute * 0.5) / 30);
-  return { hour: ((hour % 12) + 12) % 12, minute };
+export function hourHandMatches(position, hour, minute) {
+  const target = (hour % 12) * 60 + minute;
+  const distance = Math.abs(wrap(position - target + 360, 720) - 360);
+  return distance <= 15;
 }
 
 // The hand demonstration runs at a steady speed, like a real watch sped up (80 ms per minute),
