@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  minuteAngle, hourAngle, pointerAngle, angleToMinute, dragMinute, dragHour, pickHand, demoDuration, hour24Label,
+  minuteAngle, hourAngle, pointerAngle, angleToMinute, dragMinute, dragHour, demoDuration, hour24Label,
 } from '../js/clockMath.js';
 
 test('24h numbers beside the 12h numbers', () => {
@@ -53,9 +53,4 @@ test('dragging the hour hand keeps the minute', () => {
   assert.deepEqual(dragHour({ minute: 30 }, 105), { hour: 3, minute: 30 });
   assert.deepEqual(dragHour({ minute: 0 }, 359), { hour: 0, minute: 0 });
   assert.deepEqual(dragHour({ minute: 45 }, 5), { hour: 11, minute: 45 });
-});
-
-test('hand picking by radius', () => {
-  assert.equal(pickHand(0.3), 'hour');
-  assert.equal(pickHand(0.8), 'minute');
 });

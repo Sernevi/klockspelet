@@ -36,6 +36,3 @@ export const demoDuration = (minute) => (minute === 0 ? 0 : Math.max(1200, minut
 // The 24h number shown beside each 12h number on the face: 1 -> 13 ... 11 -> 23 and 12 -> 24.
 // `position` is the hour position on the dial, 0 for the top and 1-11 clockwise.
 export const hour24Label = (position) => (position === 0 ? 24 : position + 12);
-
-// Picks the hand to drag: the inner part of the face grabs the hour hand.
-export const pickHand = (radiusFraction) => (radiusFraction < 0.55 ? 'hour' : 'minute');

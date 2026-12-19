@@ -25,8 +25,10 @@ Ingen byggnad behövs: ren HTML, CSS och JavaScript.
 - **Fel svar:** Ett tips och ett nytt försök per ruta, sedan visas rätt svar.
 - **Räknare:** Klarade uppgifter i båda övningarna räknas, även när svaret behövde ett andra försök. Räknaren visar både denna omgång och totalt. Omgången sparas i den aktuella webbläsarfliken även vid omladdning och kan nollställas utan att påverka totalen eller andra framsteg. Totalen använder spelets tidigare sparade antal rätt svar.
 - **Klockans tavla:** Bredvid varje 12-timmarssiffra står motsvarande 24-timmarssiffra (13–24) för att göra det lättare att översätta mellan förmiddag och eftermiddag. Knappen "Visa minuter" visar minutsiffrorna 1–59 runt klockan (dolda från start, och dolda igen för varje ny uppgift).
+- **Pekskärm:** Det går att scrolla genom att dra på urtavlan. I övningen "Ställ klockan" drar man i själva visarna för att ändra tiden.
 - **Animera:** Knappen bredvid klockan spelar upp hur klockan gick fram till tiden, som en vanlig klocka i snabbspolning: visarna startar på hel timme (minutvisaren på 12), minutvisaren går med jämn fart till rätt minut och timvisaren följer med i takt och stannar mellan två siffror (t.ex. nästan vid 3 klockan 2:45).
 - **Ljud:** Ett "pling" för varje rätt ruta och en liten fanfar när hela uppgiften är rätt. Ljuden skapas i webbläsaren (Web Audio) och kan stängas av med högtalarknappen.
+- **Nyheter:** Knappen 📋 i toppmenyn visar spelets uppdateringar med datum och tid i svensk tid.
 - **Versioner:** Byt när som helst mellan I-versionens enhörning och kattfakta och N-versionens drake och Minecraft-fakta. Uppgift, serie, poäng, stjärnor, nivå, badges och räknare är gemensamma. Katt- och Minecraft-faktabadges visas i respektive version. Vald version sparas i webbläsaren.
 - **Belöningar:** Enhörningen och regnbågen eller draken fylls på för varje uppgift som klaras på första försöket i rad. De gnistrar bort när serien bryts; ett rätt svar på andra försöket behåller serien utan att öka den. Rätt svar ger fakta, poäng, stjärnor och badges. Framsteg sparas i webbläsaren (localStorage).
 
@@ -59,3 +61,5 @@ The project's own material is available under [CC0 1.0 Universal](LICENSE). The 
 ## Publicering
 
 GitHub Actions kör testerna och publicerar sajten på GitHub Pages vid push till `main` (se `.github/workflows/pages.yml`). `scripts/build-site.sh <version>` bygger `_site/` och lägger `?v=<version>` på alla filreferenser, så att webbläsarens cache (cirka 10 minuter på GitHub Pages) aldrig blandar nya och gamla filer efter en publicering.
+
+Lägg till nya uppdateringar på svenska överst i `js/updates.js` och ange datum och tid för pushen som ISO 8601 med tidszon, till exempel `2026-12-19T18:41:00+01:00`. Tiderna visas i svensk tid.

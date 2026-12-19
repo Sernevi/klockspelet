@@ -1,5 +1,5 @@
 import {
-  hourAngle, minuteAngle, pointerAngle, angleToMinute, dragMinute, dragHour, pickHand, demoDuration, hour24Label,
+  hourAngle, minuteAngle, pointerAngle, angleToMinute, dragMinute, dragHour, demoDuration, hour24Label,
 } from './clockMath.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -47,6 +47,8 @@ export function createClock(container, { face = 'numbers-ticks', hour = 12, minu
   const hourHand = el('line', { x1: 100, y1: 100, x2: 100, y2: 55, class: 'hand hand-hour' }, svg);
   const minuteHand = el('line', { x1: 100, y1: 100, x2: 100, y2: 28, class: 'hand hand-minute' }, svg);
   el('circle', { cx: 100, cy: 100, r: 5, class: 'clock-pin' }, svg);
+  const hourHit = el('line', { x1: 100, y1: 90, x2: 100, y2: 58, class: 'hand-hit hand-hit-hour', 'data-hand': 'hour' }, svg);
+  const minuteHit = el('line', { x1: 100, y1: 42, x2: 100, y2: 25, class: 'hand-hit hand-hit-minute', 'data-hand': 'minute' }, svg);
   container.appendChild(svg);
 
   let time = { hour: hour % 12, minute };
@@ -100,8 +102,8 @@ export function createClock(container, { face = 'numbers-ticks', hour = 12, minu
   }
 
   function render() {
-    hourHand.style.transform = `rotate(${hourAngle(time.hour, time.minute)}deg)`;
-    minuteHand.style.transform = `rotate(${minuteAngle(time.minute)}deg)`;
+    hourHand.style.transform = hourHit.style.transform = `rotate(${hourAngle(time.hour, time.minute)}deg)`;
+    minuteHand.style.transform = minuteHit.style.transform = `rotate(${minuteAngle(time.minute)}deg)`;
     const h = time.hour || 12;
     const help = svg.classList.contains('draggable')
       ? '. Dra i visarna, eller använd piltangenterna för minuter och PageUp och PageDown för timmar.'
@@ -130,15 +132,11 @@ export function createClock(container, { face = 'numbers-ticks', hour = 12, minu
   }
 
   function onPointerDown(event) {
-    const rect = svg.getBoundingClientRect();
-    const dx = event.clientX - (rect.left + rect.width / 2);
-    const dy = event.clientY - (rect.top + rect.height / 2);
-    // Distance from the centre as a fraction of the dial's radius (100 units), whatever the margin.
-    const unitsFromCentre = Math.hypot(dx, dy) / (rect.width / VIEW_SIZE);
-    dragging = pickHand(unitsFromCentre / 100);
+    if (dragging || event.button !== 0 || !event.target.classList.contains('hand-hit')) return;
+    dragging = event.target.dataset.hand;
     svg.setPointerCapture(event.pointerId);
     svg.classList.add(`dragging-${dragging}`);
-    // A first tap may land anywhere on the ring, so it must not be read as passing 12.
+    // The initial touch must not be read as passing 12.
     applyPointer(event, { carry: false });
   }
 

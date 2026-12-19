@@ -27,7 +27,7 @@ export function startReverseExercise(container, { level, time, onOutcome, onNext
       h('div', { class: 'exercise-body' },
         h('div', { class: 'clock-row' }, clockHolder, h('div', { class: 'clock-tools' }, createMinutesToggle(clock))),
         h('div', { class: 'exercise-main' },
-          h('p', { class: 'sub' }, 'Dra i visarna. Den korta visaren är timmen och den långa är minuterna.'),
+          h('p', { class: 'sub' }, 'Dra i visarna för att ställa tiden. Den korta visaren är timmen och den långa är minuterna. Scrolla genom att dra på urtavlan.'),
           actions, feedback))),
   );
 

@@ -1,5 +1,6 @@
 import { h } from './dom.js';
 import { BADGES } from './rewards.js';
+import { UPDATES } from './updates.js';
 
 const FALLBACK_CAT = `
 <svg class="cat-art" viewBox="0 0 120 110" role="img" aria-label="En glad tecknad katt">
@@ -66,6 +67,8 @@ function badgeVisibleInVersion(badge, version) {
 export function createDialogs() {
   const catDialog = makeDialog('cat-dialog');
   const badgeDialog = makeDialog('badge-dialog');
+  const updatesDialog = makeDialog('updates-dialog');
+  updatesDialog.setAttribute('aria-labelledby', 'updates-title');
 
   function showReward({ version, cat, trivia, gained, badges, mascotComplete, onNext }) {
     const next = h('button', {
@@ -114,5 +117,22 @@ export function createDialogs() {
     close.focus();
   }
 
-  return { showReward, showBadges };
+  function showUpdates() {
+    const close = h('button', { type: 'button', class: 'primary', onClick: () => updatesDialog.close() }, 'Stäng');
+    const formatDate = new Intl.DateTimeFormat('sv-SE', {
+      dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Stockholm',
+    });
+    updatesDialog.replaceChildren(
+      h('h2', { id: 'updates-title' }, h('span', { class: 'grad' }, 'Nyheter'), ' 📋'),
+      h('ol', { class: 'updates-list' }, UPDATES.map(({ timestamp, text }) =>
+        h('li', {},
+          h('time', { datetime: timestamp }, formatDate.format(new Date(timestamp))),
+          h('p', {}, text)))),
+      h('div', { class: 'actions' }, close),
+    );
+    if (!updatesDialog.open) updatesDialog.showModal();
+    close.focus();
+  }
+
+  return { showReward, showBadges, showUpdates };
 }

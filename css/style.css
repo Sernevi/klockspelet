@@ -69,7 +69,7 @@ body::before {
   color: #fff;
   text-shadow: 0 2px 0 rgba(109, 63, 209, 0.45);
 }
-.stats { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; }
+.stats { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.5rem; font-weight: 600; }
 .stats span {
   padding: 0.2rem 0.7rem;
   border-radius: 999px;
@@ -131,7 +131,6 @@ button:disabled { cursor: default; }
   width: min(calc(100vw - 2.5rem), 470px);
   height: auto;
   margin: 0 auto;
-  touch-action: none;
   user-select: none;
   -webkit-user-select: none;
 }
@@ -153,8 +152,21 @@ button:disabled { cursor: default; }
 }
 .hand-hour { stroke: var(--pink); stroke-width: 8; }
 .hand-minute { stroke: var(--accent); stroke-width: 5; }
+.hand-hit {
+  display: none;
+  stroke: transparent;
+  stroke-width: 22;
+  stroke-linecap: round;
+  pointer-events: stroke;
+  touch-action: none;
+  transform-origin: 100px 100px;
+  transition: transform 0.15s ease-out;
+}
+.clock.draggable .hand-hit { display: block; }
 .clock.dragging-hour .hand-hour,
 .clock.dragging-minute .hand-minute,
+.clock.dragging-hour .hand-hit-hour,
+.clock.dragging-minute .hand-hit-minute,
 .clock.demoing .hand { transition: none; }
 
 .clock-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.75rem 1rem; }
@@ -418,6 +430,10 @@ button:focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
 
 .totals { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem 0.6rem; margin: 0 0 1rem; padding: 0; list-style: none; font-weight: 600; }
 .totals li { padding: 0.25rem 0.8rem; border-radius: 999px; background: #fff; box-shadow: 0 2px 0 var(--soft); }
+.updates-list { display: grid; gap: 0.6rem; margin: 0 0 1rem; padding: 0; list-style: none; text-align: left; }
+.updates-list li { padding: 0.7rem 0.9rem; border-radius: 16px; background: #fff; box-shadow: 0 3px 0 var(--soft); }
+.updates-list time { color: var(--accent-dark); font-size: 0.85em; font-weight: 700; }
+.updates-list p { margin: 0.25rem 0 0; }
 .badge-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 0.6rem; margin: 0 0 1rem; padding: 0.2rem; list-style: none; max-height: 50vh; overflow-y: auto; }
 .badge { display: grid; gap: 0.1rem; padding: 0.6rem; border-radius: 18px; background: #fff; border: 2.5px solid var(--sun); font-size: 0.85em; box-shadow: 0 3px 0 #ffe8a0; }
 .badge.locked { opacity: 0.6; border-color: var(--soft); box-shadow: 0 3px 0 var(--soft); }

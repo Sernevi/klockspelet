@@ -95,6 +95,7 @@ export function createGame(app, initialState, cats) {
     mascotHolder, notice, stage,
   );
   document.getElementById('open-badges')?.addEventListener('click', () => dialogs.showBadges(state));
+  document.getElementById('open-updates')?.addEventListener('click', () => dialogs.showUpdates());
 
   function renderVersion() {
     document.body.dataset.version = state.version;
