@@ -46,3 +46,14 @@ test('saving lifetime progress reports storage failures', () => {
     errorLog.mock.restore();
   }
 });
+
+test('older progress defaults to I-version and switching versions preserves the score', () => {
+  const storage = memoryStorage();
+  storage.setItem('klockspelet:v1', JSON.stringify({ stars: 17, points: 240, solved: 11 }));
+  const old = loadState(storage);
+  assert.equal(old.version, 'i');
+  assert.equal(saveState({ ...old, version: 'n' }, storage), true);
+  const switched = loadState(storage);
+  assert.equal(switched.version, 'n');
+  assert.deepEqual([switched.stars, switched.points, switched.solved], [17, 240, 11]);
+});

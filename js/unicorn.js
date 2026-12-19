@@ -1,75 +1,74 @@
-import { UNICORN_PARTS } from './rewards.js';
+import { MASCOT_PARTS } from './rewards.js';
+import { createMascot } from './mascot.js';
 
-const STROKE = 'stroke="#8a7bd6" stroke-width="2.5" stroke-linejoin="round"';
-const leg = (x) => `<rect x="${x}" y="94" width="12" height="36" rx="6" fill="#fff" ${STROKE}/><rect x="${x}" y="124" width="12" height="9" rx="4" fill="#7c5cff"/>`;
-
-// One entry per streak step; the unicorn is complete at UNICORN_PARTS.
-const PARTS = [
-  `<path d="M56 78 C28 62 8 80 12 108 C20 92 36 88 56 94 Z" fill="#b388ff"/><path d="M56 84 C38 76 24 88 26 102 C34 94 44 92 56 92 Z" fill="#ff9ad5"/>`,
-  `${leg(64)}${leg(80)}`,
-  `<ellipse cx="104" cy="84" rx="52" ry="27" fill="#fff" ${STROKE}/>`,
-  `${leg(122)}${leg(138)}`,
-  `<path d="M126 64 C134 48 140 38 146 28 L172 40 C166 54 160 70 154 86 Z" fill="#fff" ${STROKE}/>`,
-  `<ellipse cx="168" cy="34" rx="22" ry="15" transform="rotate(18 168 34)" fill="#fff" ${STROKE}/><ellipse cx="186" cy="42" rx="11" ry="9" fill="#ffe9f2" ${STROKE}/>`,
-  `<path d="M154 24 L152 8 L165 20 Z" fill="#fff" ${STROKE}/><path d="M155 21 L154 13 L160 19 Z" fill="#ff9ad5"/>`,
-  `<circle cx="146" cy="26" r="7" fill="#ff9ad5"/><circle cx="138" cy="38" r="8" fill="#b388ff"/><circle cx="132" cy="52" r="8" fill="#7cc4ff"/><circle cx="128" cy="64" r="7" fill="#ff9ad5"/><circle cx="160" cy="17" r="5" fill="#b388ff"/>`,
-  `<path d="M166 22 L174 -8 L178 24 Z" fill="#ffd24a" stroke="#e0a800" stroke-width="2" stroke-linejoin="round"/><path d="M169 14 L176 16 M171 7 L177 9" stroke="#e0a800" stroke-width="1.6"/>`,
-  `<circle cx="172" cy="32" r="3.2" fill="#2b2a4c"/><circle cx="173" cy="31" r="1" fill="#fff"/><circle cx="178" cy="42" r="4" fill="#ff9ad5" opacity=".6"/><circle cx="192" cy="40" r="1.3" fill="#2b2a4c"/><path d="M183 48 Q188 52 193 47" fill="none" stroke="#2b2a4c" stroke-width="2" stroke-linecap="round"/>`,
+const RAINBOW = [
+  { radius: 124, color: '#ff83aa' },
+  { radius: 115, color: '#ffb46e' },
+  { radius: 106, color: '#ffdb69' },
+  { radius: 97, color: '#83ddb9' },
+  { radius: 88, color: '#87b9f4' },
+  { radius: 79, color: '#b59aeb' },
 ];
 
-if (PARTS.length !== UNICORN_PARTS) throw new Error('Unicorn parts must match UNICORN_PARTS');
+const rainbowPaths = () => RAINBOW.map(({ radius, color }) =>
+  `<path d="M ${150 - radius} 145 A ${radius} ${radius} 0 0 1 ${150 + radius} 145"
+    pathLength="100" stroke="${color}"/>`).join('');
 
-const SPARKLES = 14;
+// One entry per streak step; the unicorn is complete at MASCOT_PARTS.
+const PARTS = [
+  `<path d="M90 119 C73 105 53 110 49 126 C45 140 36 143 28 142 C39 157 55 158 67 148 C62 158 52 163 43 163 C62 174 82 158 96 144 Z" fill="url(#unicorn-mane)"/>
+   <path d="M81 125 C66 118 58 124 54 135 M78 134 C67 132 62 144 54 149" fill="none" stroke="#fff" opacity=".65"/>`,
+  `<path d="M100 145 L99 174 Q99 182 106 182 L117 182 Q121 182 120 175 L122 150 M139 149 L140 174 Q140 182 147 182 L157 182 Q161 182 159 174 L162 147" fill="#e9e2fa"/>
+   <path d="M99 172 H120 L120 179 Q120 183 115 183 H104 Q99 183 99 179 Z M140 172 H159 L159 179 Q159 183 155 183 H145 Q140 183 140 179 Z" fill="#a88ae0"/>`,
+  `<path d="M78 129 C78 107 97 98 124 100 C146 102 161 108 176 115 C185 120 184 141 174 151 C163 160 139 162 122 157 C101 163 80 151 78 129 Z" fill="url(#unicorn-coat)"/>
+   <path d="M91 119 C100 109 111 108 120 109" fill="none" stroke="#fff" stroke-width="4" opacity=".7"/>`,
+  `<path d="M109 150 L108 176 Q108 184 116 184 H126 Q131 184 130 177 L132 155 M158 151 L158 176 Q158 184 165 184 H175 Q180 184 179 177 L182 142" fill="url(#unicorn-coat)"/>
+   <path d="M108 174 H130 L130 180 Q130 184 125 184 H113 Q108 184 108 180 Z M158 174 H179 L179 180 Q179 184 174 184 H163 Q158 184 158 180 Z" fill="#c19bea"/>`,
+  `<path d="M159 120 C169 108 171 94 173 82 L199 82 C196 103 199 116 189 133 C184 141 174 145 164 141 Z" fill="url(#unicorn-coat)"/>`,
+  `<path d="M171 78 C170 60 183 51 199 55 C211 58 216 69 216 80 C225 82 231 88 230 96 C229 106 220 110 210 108 L195 104 C181 101 172 92 171 78 Z" fill="url(#unicorn-coat)"/>
+   <path d="M210 89 C217 86 228 88 230 95 C229 104 221 108 212 105 C206 103 205 94 210 89 Z" fill="#ffe2ed" stroke="none"/>`,
+  `<path d="M176 66 C170 56 171 43 175 39 C182 42 189 50 190 58 Z" fill="#fff"/>
+   <path d="M176 56 Q175 49 176 46 Q181 49 183 56 Z" fill="#f6a8c9" stroke="none"/>`,
+  `<path d="M177 66 C162 66 158 78 163 88 C153 91 153 103 158 111 C148 114 149 126 158 132 C163 122 172 119 177 109 C181 100 180 89 185 80 Z" fill="url(#unicorn-mane)"/>
+   <path d="M166 78 C161 86 170 89 165 98 M163 108 C159 114 163 118 160 123" fill="none" stroke="#fff" opacity=".65"/>
+   <path d="M176 64 C182 50 201 49 211 61 C206 61 203 66 199 68 C194 72 186 72 181 69 C179 73 175 76 171 76 C172 71 174 67 176 64 Z" fill="url(#unicorn-mane)"/>`,
+  `<path d="M191 58 L201 27 L207 60 Z" fill="#ffda75" stroke="#d4a83b"/>
+   <path d="M194 50 L205 54 M197 41 L203 44" fill="none" stroke="#e8aa56" stroke-width="1.8"/>`,
+  `<path d="M191 82 Q195 87 199 82" fill="none" stroke="#514375" stroke-width="3"/>
+   <path d="M193 85 L191 88 M198 85 L200 88" fill="none" stroke="#514375" stroke-width="1.5"/>
+   <ellipse cx="202" cy="92" rx="6" ry="3.5" fill="#f6a6c5" stroke="none" opacity=".7"/>
+   <circle cx="222" cy="95" r="1.6" fill="#8b668a" stroke="none"/>
+   <path d="M218 101 Q222 103 225 100" fill="none" stroke="#a36c91" stroke-width="1.5"/>`,
+];
+
+if (PARTS.length !== MASCOT_PARTS) throw new Error('Unicorn parts must match MASCOT_PARTS');
 
 /** A unicorn that gains one part per correct answer in a row and sparkles away when the streak ends. */
 export function createUnicorn(container) {
-  container.classList.add('unicorn-card');
-  container.innerHTML = `
-    <div class="unicorn-stage">
-      <svg class="unicorn" viewBox="0 -12 210 150" role="img" aria-label="Enhörning">
-        ${PARTS.map((markup, i) => `<g class="part" data-part="${i + 1}">${markup}</g>`).join('')}
+  return createMascot(container, {
+    partsCount: MASCOT_PARTS,
+    emoji: '🌈',
+    sparkles: ['⭐', '✨', '✨'],
+    updateProgress: (svg, shown) => {
+      svg.style.setProperty('--rainbow-offset', String(100 - (shown / MASCOT_PARTS) * 100));
+    },
+    markup: `
+    <div class="mascot-stage">
+      <svg class="mascot unicorn" viewBox="0 0 300 200" role="img" aria-label="Enhörning med regnbåge">
+        <defs>
+          <linearGradient id="unicorn-coat" x1="0" y1="0" x2="1" y2="1">
+            <stop stop-color="#fff"/><stop offset="1" stop-color="#eee6ff"/>
+          </linearGradient>
+          <linearGradient id="unicorn-mane" x1="0" y1="0" x2="1" y2="1">
+            <stop stop-color="#ff9dc9"/><stop offset=".5" stop-color="#c5a1f2"/><stop offset="1" stop-color="#87cfee"/>
+          </linearGradient>
+        </defs>
+        <g class="rainbow-track" fill="none" stroke-width="8" stroke-linecap="round">${rainbowPaths()}</g>
+        <g class="rainbow-filled" fill="none" stroke-width="8" stroke-linecap="round">${rainbowPaths()}</g>
+        <ellipse cx="135" cy="186" rx="77" ry="6" fill="#b19bd8" opacity=".14"/>
+        ${PARTS.map((markup, i) => `<g class="part" data-part="${i + 1}" stroke="#806ca6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">${markup}</g>`).join('')}
       </svg>
     </div>
-    <p class="unicorn-caption" role="status"></p>`;
-
-  const stage = container.querySelector('.unicorn-stage');
-  const svg = container.querySelector('svg');
-  const parts = [...svg.querySelectorAll('.part')];
-  const caption = container.querySelector('.unicorn-caption');
-
-  parts.forEach((part) => part.addEventListener('animationend', () => part.classList.remove('pop')));
-
-  function setStreak(streak) {
-    const shown = Math.min(streak, UNICORN_PARTS);
-    parts.forEach((part, i) => {
-      const on = i < shown;
-      if (on && !part.classList.contains('on')) part.classList.add('pop');
-      part.classList.toggle('on', on);
-    });
-    svg.classList.toggle('complete', streak >= UNICORN_PARTS);
-    caption.textContent = streak >= UNICORN_PARTS ? `Serie: ${streak} 🌈` : `${shown} av ${UNICORN_PARTS} rätt i rad`;
-  }
-
-  function sparkleAway() {
-    svg.classList.add('sparkling');
-    for (let i = 0; i < SPARKLES; i++) {
-      const sparkle = document.createElement('span');
-      sparkle.className = 'sparkle';
-      sparkle.textContent = i % 3 === 0 ? '⭐' : '✨';
-      sparkle.style.left = `${10 + Math.random() * 80}%`;
-      sparkle.style.top = `${10 + Math.random() * 70}%`;
-      sparkle.style.setProperty('--dx', `${Math.round((Math.random() - 0.5) * 120)}px`);
-      sparkle.style.setProperty('--dy', `${Math.round(-20 - Math.random() * 70)}px`);
-      sparkle.style.animationDelay = `${Math.round(Math.random() * 250)}ms`;
-      stage.append(sparkle);
-    }
-    setStreak(0);
-    setTimeout(() => {
-      stage.querySelectorAll('.sparkle').forEach((s) => s.remove());
-      svg.classList.remove('sparkling');
-    }, 1500);
-  }
-
-  setStreak(0);
-  return { setStreak, sparkleAway };
+    <p class="mascot-caption" role="status"></p>`,
+  });
 }

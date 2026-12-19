@@ -4,6 +4,8 @@ Ett webbspel för att lära sig klockan på svenska (årskurs 1–3). Spelaren t
 
 A Swedish-language web game for learning to tell the time (ages 7–9). Players read an analogue clock and write the two digital times it shows during a day (e.g. 04:00 and 16:00), or set the hands to a given time.
 
+Välj **I-version** med enhörning och katter eller **N-version** med drake och Minecraft-fakta i toppmenyn. Versionerna delar poäng och framsteg.
+
 ## Spela / Play
 
 Kör lokalt (ES-moduler kräver en webbserver, `file://` fungerar inte):
@@ -25,7 +27,8 @@ Ingen byggnad behövs: ren HTML, CSS och JavaScript.
 - **Klockans tavla:** Bredvid varje 12-timmarssiffra står motsvarande 24-timmarssiffra (13–24) för att göra det lättare att översätta mellan förmiddag och eftermiddag. Knappen "Visa minuter" visar minutsiffrorna 1–59 runt klockan (dolda från start, och dolda igen för varje ny uppgift).
 - **Animera:** Knappen bredvid klockan spelar upp hur klockan gick fram till tiden, som en vanlig klocka i snabbspolning: visarna startar på hel timme (minutvisaren på 12), minutvisaren går med jämn fart till rätt minut och timvisaren följer med i takt och stannar mellan två siffror (t.ex. nästan vid 3 klockan 2:45).
 - **Ljud:** Ett "pling" för varje rätt ruta och en liten fanfar när hela uppgiften är rätt. Ljuden skapas i webbläsaren (Web Audio) och kan stängas av med högtalarknappen.
-- **Belöningar:** Enhörningen får en del för varje rätt i rad och gnistrar bort när serien bryts. Rätt svar ger en katt med fakta, samt poäng, stjärnor och badges. Framsteg sparas i webbläsaren (localStorage).
+- **Versioner:** Byt när som helst mellan I-versionens enhörning och kattfakta och N-versionens drake och Minecraft-fakta. Uppgift, serie, poäng, stjärnor, nivå, badges och räknare är gemensamma. Katt- och Minecraft-faktabadges visas i respektive version. Vald version sparas i webbläsaren.
+- **Belöningar:** Enhörningen och regnbågen eller draken fylls på för varje uppgift som klaras på första försöket i rad. De gnistrar bort när serien bryts; ett rätt svar på andra försöket behåller serien utan att öka den. Rätt svar ger fakta, poäng, stjärnor och badges. Framsteg sparas i webbläsaren (localStorage).
 
 ## Kodöversikt
 
@@ -35,7 +38,8 @@ Ingen byggnad behövs: ren HTML, CSS och JavaScript.
 | `js/clock.js`, `js/clockMath.js`, `js/minutesToggle.js` | SVG-klocka, dragbara visare och minutknappen |
 | `js/difficulty.js`, `js/hints.js` | Nivåer, adaptiv svårighet, tips |
 | `js/readMode.js`, `js/reverseMode.js` | De två övningstyperna |
-| `js/unicorn.js`, `js/cats.js`, `js/dialogs.js`, `js/rewards.js`, `js/sounds.js` | Belöningar och ljud |
+| `js/unicorn.js`, `js/dragon.js`, `js/mascot.js` | Versionernas figurer och serier |
+| `js/cats.js`, `js/minecraft.js`, `js/dialogs.js`, `js/rewards.js`, `js/sounds.js` | Fakta, belöningar och ljud |
 | `data/cats.json` | Kattraser med svensk fakta |
 
 ## Utseende
@@ -44,7 +48,7 @@ Pastellfärger, regnbågsklocka med färgglada siffror, godisknappar, konfetti n
 
 ## Katter och integritet
 
-Kattbilderna hämtas från [TheCatAPI](https://thecatapi.com) (`api.thecatapi.com`, `cdn2.thecatapi.com`), så de servrarna ser spelarens IP-adress. Inga personuppgifter skickas. Utan nätverk visas en tecknad katt. Spelets framsteg lämnar aldrig webbläsaren.
+I I-versionen hämtas kattbilder från [TheCatAPI](https://thecatapi.com) (`api.thecatapi.com`, `cdn2.thecatapi.com`), så de servrarna ser spelarens IP-adress. Utan nätverk visas en tecknad katt. N-versionens Minecraft-fakta finns lokalt och kräver ingen extern tjänst. Spelets framsteg lämnar aldrig webbläsaren.
 
 ## Publicering
 

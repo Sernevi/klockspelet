@@ -19,12 +19,15 @@ function makeDialog(className) {
   return dialog;
 }
 
-const CONFETTI = ['🎉', '✨', '💖', '⭐', '🌈', '🎀', '🦄'];
+const CONFETTI = {
+  i: ['🎉', '✨', '💖', '⭐', '🌈', '🎀', '🦄'],
+  n: ['🔥', '✨', '⭐', '🐉', '🧡'],
+};
 
 // A shower of emoji that falls down over the reward dialog.
-function confetti() {
+function confetti(version) {
   return h('div', { class: 'confetti', 'aria-hidden': 'true' }, Array.from({ length: 18 }, (_, i) => {
-    const piece = h('span', {}, CONFETTI[i % CONFETTI.length]);
+    const piece = h('span', {}, CONFETTI[version][i % CONFETTI[version].length]);
     piece.style.left = `${Math.round(Math.random() * 92)}%`;
     piece.style.animationDelay = `${Math.round(Math.random() * 900)}ms`;
     piece.style.setProperty('--spin', `${Math.round(Math.random() * 480 - 240)}deg`);
@@ -45,11 +48,26 @@ function art(cat) {
   return wrapper;
 }
 
+function badgeForVersion(badge, version) {
+  if (version !== 'n') return badge;
+  if (badge.id === 'unicorn') {
+    return { ...badge, icon: '🐉', name: 'Draken', description: 'Fyll hela draken med 10 rätt i rad.' };
+  }
+  if (badge.id === 'rainbow') return { ...badge, icon: '🔥', name: 'Eldserie' };
+  return badge;
+}
+
+function badgeVisibleInVersion(badge, version) {
+  if (badge.id.startsWith('cats')) return version === 'i';
+  if (badge.id.startsWith('minecraft')) return version === 'n';
+  return true;
+}
+
 export function createDialogs() {
   const catDialog = makeDialog('cat-dialog');
   const badgeDialog = makeDialog('badge-dialog');
 
-  function showCatReward({ cat, gained, badges, unicornComplete, onNext }) {
+  function showReward({ version, cat, trivia, gained, badges, mascotComplete, onNext }) {
     const next = h('button', {
       type: 'button', class: 'primary',
       onClick: () => { catDialog.close(); onNext(); },
@@ -57,13 +75,18 @@ export function createDialogs() {
     const reward = [`+${gained.points} poäng`, gained.stars > 0 ? `+${gained.stars} ⭐` : null].filter(Boolean).join('  ·  ');
 
     catDialog.replaceChildren(
-      confetti(),
-      unicornComplete ? title('Hela enhörningen!', '🦄🌈') : title('Bra jobbat!', '🎉'),
-      h('figure', { class: 'cat-figure' }, art(cat)),
-      h('p', { class: 'cat-name' }, cat.kind === 'photo' ? `Kattras: ${cat.name}` : 'En glad katt!'),
-      h('p', { class: 'cat-trivia' }, h('strong', {}, 'Kattfakta: '), cat.trivia),
+      confetti(version),
+      mascotComplete ? title(version === 'n' ? 'Hela draken!' : 'Hela enhörningen!', version === 'n' ? '🐉🔥' : '🦄🌈') : title('Bra jobbat!', '🎉'),
+      version === 'n'
+        ? h('div', { class: 'dragon-reward-art', role: 'img', 'aria-label': 'En drake' }, '🐉')
+        : h('figure', { class: 'cat-figure' }, art(cat)),
+      ...(version === 'i' ? [h('p', { class: 'cat-name' }, cat.kind === 'photo' ? `Kattras: ${cat.name}` : 'En glad katt!')] : []),
+      h('p', { class: 'cat-trivia' }, h('strong', {}, version === 'n' ? 'Minecraft-fakta: ' : 'Kattfakta: '), version === 'n' ? trivia : cat.trivia),
       h('p', { class: 'reward' }, reward),
-      ...badges.map((b) => h('p', { class: 'new-badge' }, `${b.icon} Ny badge: ${b.name}`)),
+      ...badges.filter((badge) => badgeVisibleInVersion(badge, version)).map((badge) => {
+        const b = badgeForVersion(badge, version);
+        return h('p', { class: 'new-badge' }, `${b.icon} Ny badge: ${b.name}`);
+      }),
       h('div', { class: 'actions' }, next),
     );
     if (!catDialog.open) catDialog.showModal();
@@ -80,7 +103,7 @@ export function createDialogs() {
         h('li', {}, `🏆 ${state.points} poäng`),
         h('li', {}, `🔥 Bästa serie: ${state.bestStreak}`),
         h('li', {}, `✅ ${state.solved} rätt svar`)),
-      h('ul', { class: 'badge-grid' }, BADGES.map((b) => h('li', { class: earned.has(b.id) ? 'badge earned' : 'badge locked' },
+      h('ul', { class: 'badge-grid' }, BADGES.filter((badge) => badgeVisibleInVersion(badge, state.version)).map((badge) => badgeForVersion(badge, state.version)).map((b) => h('li', { class: earned.has(b.id) ? 'badge earned' : 'badge locked' },
         h('span', { class: 'badge-icon', 'aria-hidden': 'true' }, earned.has(b.id) ? b.icon : '🔒'),
         h('span', { class: 'badge-name' }, b.name),
         h('span', { class: 'badge-desc' }, b.description),
@@ -91,5 +114,5 @@ export function createDialogs() {
     close.focus();
   }
 
-  return { showCatReward, showBadges };
+  return { showReward, showBadges };
 }

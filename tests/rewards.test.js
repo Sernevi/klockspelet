@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { applyReward, recordBreed, BADGES, UNICORN_PARTS } from '../js/rewards.js';
+import { applyReward, recordBreed, recordMinecraftFact, BADGES, MASCOT_PARTS } from '../js/rewards.js';
 import { createCatService, GENERIC_FACTS } from '../js/cats.js';
 import { defaultState } from '../js/storage.js';
 
@@ -33,8 +33,8 @@ test('the total counts successful challenges in both modes, but not wrong answer
 
 test('streak bonus is capped and bonus stars for unicorn and level up', () => {
   const long = reward(defaultState(), { streak: 25, bestStreak: 25 });
-  assert.equal(long.gained.points, 10 + UNICORN_PARTS);
-  const unicorn = reward(defaultState(), { streak: UNICORN_PARTS, change: 'up', level: 1 });
+  assert.equal(long.gained.points, 10 + MASCOT_PARTS);
+  const unicorn = reward(defaultState(), { streak: MASCOT_PARTS, change: 'up', level: 1 });
   assert.equal(unicorn.gained.stars, 1 + 3 + 3);
 });
 
@@ -47,9 +47,9 @@ test('badges are awarded once', () => {
 });
 
 test('unicorn, level and reverse badges', () => {
-  const unicorn = reward(defaultState(), { streak: UNICORN_PARTS });
+  const unicorn = reward(defaultState(), { streak: MASCOT_PARTS });
   assert.ok(unicorn.newBadges.some((b) => b.id === 'unicorn'));
-  assert.equal(unicorn.state.bestStreak, UNICORN_PARTS);
+  assert.equal(unicorn.state.bestStreak, MASCOT_PARTS);
 
   const level = reward(defaultState(), { level: 3, change: 'up' });
   assert.ok(['quarters', 'fives'].every((id) => level.state.badges.includes(id)));
@@ -70,6 +70,18 @@ test('breeds are recorded once and award cat badges', () => {
   assert.deepEqual(fifth.newBadges.map((b) => b.id), ['cats5']);
 });
 
+test('Minecraft facts are recorded once and award their own badges', () => {
+  let state = defaultState();
+  for (const fact of ['a', 'b', 'c', 'd']) state = recordMinecraftFact(state, fact).state;
+  assert.equal(recordMinecraftFact(state, 'a').state, state);
+  const fifth = recordMinecraftFact(state, 'e');
+  assert.deepEqual(fifth.newBadges.map((badge) => badge.id), ['minecraft5']);
+  assert.deepEqual(fifth.state.breedsSeen, []);
+  state = fifth.state;
+  for (let i = 5; i < 14; i++) state = recordMinecraftFact(state, String(i)).state;
+  const fifteenth = recordMinecraftFact(state, '14');
+  assert.deepEqual(fifteenth.newBadges.map((badge) => badge.id), ['minecraft15']);
+});
 test('badge ids are unique', () => {
   assert.equal(new Set(BADGES.map((b) => b.id)).size, BADGES.length);
 });

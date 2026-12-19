@@ -3,8 +3,10 @@ import { LEVELS, PROMOTE_AFTER, applyOutcome, newProgress, pickTime } from './di
 import { startReadExercise } from './readMode.js';
 import { startReverseExercise } from './reverseMode.js';
 import { loadSessionSolved, saveSessionSolved, saveState } from './storage.js';
-import { applyReward, recordBreed, UNICORN_PARTS } from './rewards.js';
+import { applyReward, recordBreed, recordMinecraftFact, MASCOT_PARTS } from './rewards.js';
 import { createUnicorn } from './unicorn.js';
+import { createDragon } from './dragon.js';
+import { createMinecraftFacts } from './minecraft.js';
 import { createDialogs } from './dialogs.js';
 import { sounds } from './sounds.js';
 
@@ -13,17 +15,19 @@ const MODES = {
   reverse: { label: 'Ställ klockan', start: startReverseExercise },
 };
 
-// Gives the unicorn time to show its new part before the cat appears.
+// Gives the mascot time to show its new part before the reward appears.
 const REWARD_DELAY_MS = 900;
 const sleep = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 
 export function createGame(app, initialState, cats) {
-  let state = initialState;
+  let state = { ...initialState, version: initialState.version === 'n' ? 'n' : 'i' };
   let progress = newProgress(state.level);
   let mode = 'read';
   let prev = null;
   let current = null;
   let exerciseId = 0;
+  let celebrationId = 0;
+  let pendingCelebration = null;
   let sessionSolved = 0;
   let sessionStorageError = false;
   let stateStorageError = false;
@@ -47,18 +51,47 @@ export function createGame(app, initialState, cats) {
     type: 'button', class: 'secondary counter-reset',
     onClick: () => { sessionSolved = 0; persistSessionSolved(); renderStatus(); },
   }, 'Nollställ denna omgång');
-  const unicornHolder = h('div');
+  const mascotHolder = h('div');
   const stage = h('div', { class: 'stage' });
+  const nextMinecraftFact = createMinecraftFacts();
+  const versionButtons = {
+    i: document.getElementById('version-i'),
+    n: document.getElementById('version-n'),
+  };
+  let mascot;
 
   app.replaceChildren(
     h('div', { class: 'challenge-counter' }, counterText, resetCounter),
     counterWarning,
     h('nav', { class: 'tabs', 'aria-label': 'Välj övning' }, tabs),
     h('div', { class: 'levelbar' }, levelName, dots),
-    unicornHolder, notice, stage,
+    mascotHolder, notice, stage,
   );
-  const unicorn = createUnicorn(unicornHolder);
   document.getElementById('open-badges')?.addEventListener('click', () => dialogs.showBadges(state));
+
+  function renderVersion() {
+    document.body.dataset.version = state.version;
+    document.getElementById('brand-icon').textContent = state.version === 'n' ? '🐉' : '🦄';
+    document.getElementById('brand-decoration').textContent = state.version === 'n' ? '🔥' : '✨';
+    Object.entries(versionButtons).forEach(([version, button]) => {
+      button.setAttribute('aria-pressed', String(version === state.version));
+    });
+    mascot = state.version === 'n' ? createDragon(mascotHolder) : createUnicorn(mascotHolder);
+    mascot.setStreak(progress.streak);
+  }
+
+  Object.entries(versionButtons).forEach(([version, button]) => {
+    button.addEventListener('click', () => {
+      if (version === state.version) return;
+      state = { ...state, version };
+      stateStorageError = !saveState(state);
+      if (version === 'i') cats.prefetch();
+      renderVersion();
+      renderStatus();
+      if (pendingCelebration) celebrate(pendingCelebration);
+    });
+  });
+  renderVersion();
 
   const soundButton = document.getElementById('toggle-sound');
   function renderSound() {
@@ -101,21 +134,34 @@ export function createGame(app, initialState, cats) {
     ].filter(Boolean).join(' ');
   }
 
-  async function celebrate({ gained, newBadges }, unicornComplete) {
-    const id = exerciseId;
-    const [cat] = await Promise.all([cats.next(), sleep(REWARD_DELAY_MS)]);
-    if (id !== exerciseId) return; // the player already moved on
+  async function celebrate(pending) {
+    const id = ++celebrationId;
+    const version = state.version;
+    const [cat] = await Promise.all([
+      version === 'i' ? cats.next() : Promise.resolve(null),
+      sleep(REWARD_DELAY_MS),
+    ]);
+    if (id !== celebrationId || pending.exerciseId !== exerciseId) return;
 
-    const badges = [...newBadges];
-    if (cat.kind === 'photo') {
+    const badges = [...pending.reward.newBadges];
+    const trivia = version === 'n' ? nextMinecraftFact() : null;
+    if (cat?.kind === 'photo') {
       const recorded = recordBreed(state, cat.id);
       state = recorded.state;
       badges.push(...recorded.newBadges);
       stateStorageError = !saveState(state);
       renderStatus();
+    } else if (trivia) {
+      const recorded = recordMinecraftFact(state, trivia);
+      state = recorded.state;
+      badges.push(...recorded.newBadges);
+      stateStorageError = !saveState(state);
+      renderStatus();
     }
-    dialogs.showCatReward({
-      cat, gained, badges, unicornComplete, onNext: next,
+    pendingCelebration = null;
+    dialogs.showReward({
+      version, cat, trivia,
+      gained: pending.reward.gained, badges, mascotComplete: pending.mascotComplete, onNext: next,
     });
   }
 
@@ -138,17 +184,22 @@ export function createGame(app, initialState, cats) {
     if (result.change === 'down') notice.textContent = `💪 Vi övar lite mer på: ${LEVELS[progress.level].name}`;
     renderStatus();
 
-    if (result.streakBroken) unicorn.sparkleAway();
-    else unicorn.setStreak(progress.streak);
+    if (result.streakBroken) mascot.sparkleAway();
+    else mascot.setStreak(progress.streak);
 
     if (outcome !== 'wrong') {
       sounds.fanfare();
-      celebrate(reward, outcome === 'correct' && progress.streak === UNICORN_PARTS);
+      pendingCelebration = {
+        reward, exerciseId, mascotComplete: outcome === 'correct' && progress.streak === MASCOT_PARTS,
+      };
+      celebrate(pendingCelebration);
     }
   }
 
   function next() {
     exerciseId += 1;
+    celebrationId += 1;
+    pendingCelebration = null;
     current?.destroy();
     notice.textContent = '';
     window.scrollTo({ top: 0 });
@@ -159,6 +210,6 @@ export function createGame(app, initialState, cats) {
     renderStatus();
   }
 
-  cats.prefetch();
+  if (state.version === 'i') cats.prefetch();
   next();
 }

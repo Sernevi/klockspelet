@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Klockspelet: lär dig läsa klockan på svenska med enhörningar och katter.">
+  <meta name="description" content="Klockspelet: lär dig läsa klockan på svenska med enhörningar eller drakar.">
   <meta name="theme-color" content="#a78bfa">
   <title>Klockspelet</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%8F%B0%3C/text%3E%3C/svg%3E">
@@ -28,7 +28,11 @@
     </defs>
   </svg>
   <header class="topbar">
-    <h1><span aria-hidden="true">🦄</span> Klockspelet <span aria-hidden="true">✨</span></h1>
+    <h1><span id="brand-icon" aria-hidden="true">🦄</span> Klockspelet <span id="brand-decoration" aria-hidden="true">✨</span></h1>
+    <div class="version-switch" role="group" aria-label="Välj version">
+      <button id="version-i" type="button" aria-pressed="true">I-version</button>
+      <button id="version-n" type="button" aria-pressed="false">N-version</button>
+    </div>
     <div class="stats">
       <span id="stat-stars" title="Stjärnor">⭐ 0</span>
       <span id="stat-streak" title="Rätt i rad">🔥 0</span>

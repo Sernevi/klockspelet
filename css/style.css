@@ -52,8 +52,10 @@ body::before {
 
 .topbar {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
+  gap: 0.6rem 1rem;
   padding: 0.6rem 1rem;
   border-radius: 0 0 28px 28px;
   background: linear-gradient(90deg, #ff8ac7, #a78bfa 55%, #6ec3ff);
@@ -74,6 +76,17 @@ body::before {
   background: rgba(255, 255, 255, 0.9);
   box-shadow: 0 2px 0 rgba(109, 63, 209, 0.25);
 }
+.version-switch { display: flex; gap: 0.3rem; padding: 0.25rem; border-radius: 999px; background: rgba(255, 255, 255, 0.3); }
+.version-switch button {
+  min-width: 0;
+  min-height: 40px;
+  padding: 0.35rem 0.8rem;
+  color: #583d89;
+  background: transparent;
+  box-shadow: none;
+  font-size: 0.8em;
+}
+.version-switch button[aria-pressed="true"] { color: #583d89; background: #fff; box-shadow: 0 2px 0 rgba(109, 63, 209, 0.25); }
 
 #app {
   max-width: 720px;
@@ -286,7 +299,7 @@ button:focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
 .icon-button { min-width: 48px; padding: 0.25rem 0.6rem; color: var(--ink); background: #fff; box-shadow: 0 3px 0 rgba(109, 63, 209, 0.3); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-.unicorn-card {
+.mascot-card {
   display: grid;
   justify-items: center;
   gap: 0.25rem;
@@ -296,31 +309,27 @@ button:focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(253, 240, 255, 0.9));
   box-shadow: 0 5px 0 var(--soft), 0 10px 24px rgba(139, 92, 246, 0.12);
 }
-.unicorn-stage { position: relative; width: min(46vw, 200px); }
-/* A rainbow arching over the unicorn. */
-.unicorn-stage::before {
-  content: "";
-  position: absolute;
-  left: -14%;
-  right: -14%;
-  top: -4%;
-  aspect-ratio: 2 / 1;
-  background: radial-gradient(circle farthest-side at 50% 100%, transparent 54%, #ff9ad5 55% 60%, #ffd23f 60% 65%, #7cf0c4 65% 70%, #7cc4ff 70% 75%, #b79bff 75% 80%, transparent 81%);
-  opacity: 0.55;
+.mascot-stage { position: relative; width: min(46vw, 200px); }
+.mascot { position: relative; display: block; width: 100%; height: auto; overflow: visible; }
+.rainbow-track { opacity: 0.2; }
+.rainbow-filled path {
+  stroke-dasharray: 100;
+  stroke-dashoffset: var(--rainbow-offset, 100);
+  transition: stroke-dashoffset 0.6s ease;
 }
-.unicorn { position: relative; display: block; width: 100%; height: auto; overflow: visible; }
-.unicorn .part {
-  opacity: 0.16;
+.mascot .part {
+  opacity: 0.23;
   filter: grayscale(1);
   transform-box: fill-box;
   transform-origin: center;
   transition: opacity 0.3s, filter 0.3s;
 }
-.unicorn .part.on { opacity: 1; filter: none; }
-.unicorn .part.pop { animation: pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1); }
-.unicorn.sparkling .part { transition: opacity 1s, filter 1s; }
-.unicorn.complete { filter: drop-shadow(0 0 10px #ffd24a); animation: bounce 1.4s ease-in-out infinite; }
-.unicorn-caption { margin: 0; font-size: 0.9em; font-weight: 600; color: var(--accent-dark); }
+.mascot .part.on { opacity: 1; filter: none; }
+.mascot .part.pop { animation: pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.mascot.sparkling .part { transition: opacity 1s, filter 1s; }
+.unicorn.sparkling .rainbow-filled path { transition-duration: 1s; }
+.mascot.complete { filter: drop-shadow(0 0 10px #ffd24a); animation: bounce 1.4s ease-in-out infinite; }
+.mascot-caption { margin: 0; font-size: 0.9em; font-weight: 600; color: var(--accent-dark); }
 
 .sparkle {
   position: absolute;
@@ -374,6 +383,7 @@ button:focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
   transform: rotate(-1.5deg);
 }
 .cat-art { width: 160px; height: auto; }
+.dragon-reward-art { font-size: 5rem; line-height: 1.2; margin-bottom: 0.6rem; }
 .cat-name { margin: 0.25rem 0; font-weight: 700; color: var(--accent-dark); }
 .cat-trivia { margin: 0.25rem 0 0.75rem; font-size: 0.95em; text-align: left; }
 .reward { margin: 0 0 0.5rem; font-weight: 700; font-size: 1.15em; color: #0e7a4a; }
@@ -402,12 +412,73 @@ button:focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
 .badge-icon { font-size: 1.8rem; }
 .badge-name { font-weight: 700; }
 
+body[data-version="n"] {
+  --ink: #321d1c;
+  --accent: #c43429;
+  --accent-dark: #8d211d;
+  --pink: #e55035;
+  --pink-dark: #a42520;
+  --sun: #f8b451;
+  --soft: #eecbc0;
+  color: #fff1e9;
+  background:
+    radial-gradient(circle at 12% 10%, #612625 0, transparent 40%),
+    radial-gradient(circle at 90% 30%, #54241d 0, transparent 38%),
+    linear-gradient(160deg, #261819, #161619);
+  background-attachment: fixed;
+}
+body[data-version="n"]::before { background-image: none; }
+body[data-version="n"] .topbar { background: linear-gradient(100deg, #241719, #87241e 55%, #c7432c); box-shadow: 0 6px 0 #120e0f, 0 10px 24px #0005; }
+body[data-version="n"] .version-switch { background: #1b1011a6; }
+body[data-version="n"] .version-switch button { color: #ffe2d4; }
+body[data-version="n"] .version-switch button[aria-pressed="true"] { color: #741f1b; background: #ffe6d9; box-shadow: 0 2px 0 #6d211c; }
+body[data-version="n"] .stats span { color: #321d1c; }
+body[data-version="n"] .levelbar,
+body[data-version="n"] .exercise,
+body[data-version="n"] .mascot-card {
+  color: var(--ink);
+  background: #fff6ef;
+  border-color: #da9a84;
+  box-shadow: 0 5px 0 #632b27, 0 10px 24px #0004;
+}
+body[data-version="n"] .notice { color: #ffd2b7; }
+body[data-version="n"] .counter-warning { color: #ffd2b7; }
+body[data-version="n"] .tab,
+body[data-version="n"] .secondary { color: #87251f; background: #fff6ef; border-color: #d7937e; box-shadow: 0 4px 0 #9c4639; }
+body[data-version="n"] .tab[aria-pressed="true"],
+body[data-version="n"] .primary,
+body[data-version="n"] .save:not(:disabled) {
+  color: #fff;
+  border-color: transparent;
+  background: linear-gradient(180deg, #ef6846, #bd3028);
+  box-shadow: 0 4px 0 #80211c, 0 8px 14px #4d171747;
+}
+body[data-version="n"] .save:disabled { background: #d7b8ae; box-shadow: 0 4px 0 #aa8178; }
+body[data-version="n"] .num { fill: #8d211d; }
+body[data-version="n"] .hand-minute { stroke: #4a2b2c; }
+body[data-version="n"] .num24 { fill: #9c6054; }
+body[data-version="n"] .tick { stroke: #c18b7e; }
+body[data-version="n"] .tick-major { stroke: #a83b30; }
+body[data-version="n"] .min-label { fill: #aa7566; }
+body[data-version="n"] .min-label-five { fill: #a42520; }
+body[data-version="n"] #clock-rim stop:nth-child(1) { stop-color: #501d1c; }
+body[data-version="n"] #clock-rim stop:nth-child(2) { stop-color: #c13c2c; }
+body[data-version="n"] #clock-rim stop:nth-child(3) { stop-color: #ed8251; }
+body[data-version="n"] #clock-rim stop:nth-child(4) { stop-color: #6a2421; }
+body[data-version="n"] .dialog {
+  color: var(--ink);
+  background: linear-gradient(180deg, #fff8f1, #ffebe0) padding-box, linear-gradient(135deg, #6f201d, #e45936, #f8b451) border-box;
+}
+body[data-version="n"] .dialog h2 .grad { background-image: linear-gradient(90deg, #9f2720, #e26235, #9f2720); }
+body[data-version="n"] .dialog .actions { background: linear-gradient(to bottom, transparent, #ffebe0 35%); }
+
 @media (max-width: 600px) {
   .clock-tools { flex-direction: row; flex-wrap: wrap; justify-content: center; }
-  .unicorn-stage { width: min(34vw, 130px); }
+  .mascot-stage { width: min(34vw, 130px); }
   .topbar h1 { font-size: 1.3rem; }
   .stats { gap: 0.35rem; }
   .stats span { padding: 0.15rem 0.5rem; }
+  .topbar { justify-content: center; }
   .exercise { padding: 0.8rem; border-radius: 24px; }
   .primary { width: 100%; }
   .actions { padding: 0 0.5rem; }
@@ -443,7 +514,7 @@ button:focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
   .notice:empty { display: none; }
   .stage { grid-area: stage; }
 
-  .unicorn-card {
+  .mascot-card {
     grid-area: unicorn;
     display: flex;
     align-items: center;
@@ -451,8 +522,8 @@ button:focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
     margin: 0;
     padding: 0.3rem 0.9rem;
   }
-  .unicorn-stage { width: 84px; }
-  .unicorn-caption { max-width: 5.5rem; font-size: 0.75em; line-height: 1.2; text-align: left; }
+  .mascot-stage { width: 108px; }
+  .mascot-caption { max-width: 5.5rem; font-size: 0.75em; line-height: 1.2; text-align: left; }
 
   .exercise { gap: 0.6rem; padding: 0.8rem 1rem; }
   .exercise-body { display: flex; align-items: flex-start; gap: 1.25rem; }

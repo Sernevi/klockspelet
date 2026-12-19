@@ -10,8 +10,10 @@ export const defaultState = () => ({
   solved: 0,
   solvedReverse: 0,
   breedsSeen: [],
+  minecraftFactsSeen: [],
   badges: [],
   muted: false,
+  version: 'i',
 });
 
 export function loadState(storage = globalThis.localStorage) {
