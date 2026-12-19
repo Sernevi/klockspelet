@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  timeToWords, digital24, morningTime, afternoonTime, checkWords, checkMorning, checkAfternoon, parseDigital,
+  timeToWords, digital24, morningTime, afternoonTime, checkMorning, checkAfternoon, parseDigital,
 } from '../js/timeWords.js';
 
 test('canonical 5-minute steps', () => {
@@ -58,14 +58,6 @@ test('morning and afternoon time of the same clock', () => {
   // twelve o'clock is 00:xx before lunch and 12:xx after
   assert.deepEqual([morningTime(12, 30), afternoonTime(0, 30)], ['00:30', '12:30']);
   assert.deepEqual([morningTime(11, 59), afternoonTime(11, 59)], ['11:59', '23:59']);
-});
-
-test('word checking is forgiving about case, spacing and "klockan"', () => {
-  assert.ok(checkWords('  Kvart  över TRE ', 15, 15));
-  assert.ok(checkWords('tre', 3, 0));
-  assert.ok(checkWords('klockan är tre', 3, 0));
-  assert.ok(!checkWords('kvart över fyra', 15, 15));
-  assert.ok(!checkWords('tre', 3, 5));
 });
 
 test('digital checking', () => {

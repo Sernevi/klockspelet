@@ -50,23 +50,6 @@ export const digital24 = (hour, minute) => {
 export const morningTime = (hour, minute) => digital24(hour % 12, minute);
 export const afternoonTime = (hour, minute) => digital24((hour % 12) + 12, minute);
 
-function normalizeWords(text) {
-  return String(text)
-    .toLowerCase()
-    .replace(/[.,!?]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .replace(/^klockan är /, 'klockan ');
-}
-
-// "tre" is accepted for "klockan tre"; everything else must match the canonical form.
-export function checkWords(input, hour, minute) {
-  const expected = timeToWords(hour, minute);
-  const given = normalizeWords(input);
-  if (given === expected) return true;
-  return minute === 0 && given === expected.replace(/^klockan /, '');
-}
-
 // Accepts "3:15", "03.15" and also "315" / "1515" (handy on phone number pads).
 export function parseDigital(text) {
   const match = /^\s*(?:(\d{1,2})\s*[:.]\s*(\d{2})|(\d{1,2})(\d{2}))\s*$/.exec(String(text));

@@ -1,8 +1,8 @@
 # Klockspelet
 
-Ett webbspel för att lära sig klockan på svenska (årskurs 1–3). Spelaren tittar på en analog klocka och skriver tiden med ord ("kvart över tre") och digitalt (03:15 och 15:15), eller ställer visarna på en given tid.
+Ett webbspel för att lära sig klockan på svenska (årskurs 1–3). Spelaren tittar på en analog klocka och skriver de två digitala tiderna den visar (03:15 och 15:15), eller ställer visarna på en given tid.
 
-A Swedish-language web game for learning to tell the time (ages 7–9). Players read an analogue clock and write the time in words and as the two digital times it shows during a day (e.g. 04:00 and 16:00), or set the hands to a given time.
+A Swedish-language web game for learning to tell the time (ages 7–9). Players read an analogue clock and write the two digital times it shows during a day (e.g. 04:00 and 16:00), or set the hands to a given time.
 
 ## Spela / Play
 
@@ -18,7 +18,7 @@ Ingen byggnad behövs: ren HTML, CSS och JavaScript.
 ## Hur det fungerar
 
 - **Nivåer:** 8 nivåer, från hela timmar till alla minuter och romerska siffror. 5 rätt i rad första försöket ger högre nivå, 3 fel i rad ger lägre.
-- **Svar:** Ord samt digital tid både "före lunch" (00:00–11:59, t.ex. 04:00) och "efter lunch" (12:00–23:59, t.ex. 16:00), eftersom en analog klocka visar båda. Varje ruta har en egen **Spara**-knapp (Enter fungerar också): ingenting rättas förrän man trycker på den, så ett felklick någon annanstans räknas aldrig som ett svar.
+- **Svar:** Digital tid både "före lunch" (00:00–11:59, t.ex. 04:00) och "efter lunch" (12:00–23:59, t.ex. 16:00), eftersom en analog klocka visar båda. Varje ruta har en egen **Spara**-knapp (Enter fungerar också): ingenting rättas förrän man trycker på den, så ett felklick någon annanstans räknas aldrig som ett svar.
 - **Liggande surfplatta:** I liggande läge (t.ex. iPad) står klockan till vänster och svarsrutorna till höger, så att båda syns samtidigt utan att scrolla. Klockan är "klistrad" och anpassas efter den synliga höjden, också när tangentbordet är uppe. Stående läge är som förut.
 - **Fel svar:** Ett tips och ett nytt försök per ruta, sedan visas rätt svar.
 - **Klockans tavla:** Bredvid varje 12-timmarssiffra står motsvarande 24-timmarssiffra (13–24) för att göra det lättare att översätta mellan förmiddag och eftermiddag. Knappen "Visa minuter" visar minutsiffrorna 1–59 runt klockan (dolda från start, och dolda igen för varje ny uppgift).
