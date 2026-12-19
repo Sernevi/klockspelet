@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createClock } from '../js/clock.js';
+import { startPlayMode } from '../js/playMode.js';
 
 class Element {
   constructor() {
@@ -21,6 +22,8 @@ class Element {
     if (name === 'data-hand') this.dataset.hand = value;
   }
 
+  set className(value) { value.split(' ').forEach((item) => this.classes.add(item)); }
+  append(...children) { this.children.push(...children); }
   appendChild(child) { this.children.push(child); }
   replaceChildren(...children) { this.children = children; }
   addEventListener(type, listener) { this.listeners.set(type, listener); }
@@ -29,9 +32,19 @@ class Element {
   setPointerCapture(id) { this.pointerId = id; }
   hasPointerCapture(id) { return this.pointerId === id; }
   releasePointerCapture() { this.pointerId = null; }
+  remove() {}
   dispatch(type, target, clientX, clientY) {
     this.listeners.get(type)?.({ target, clientX, clientY, button: 0, pointerId: 1 });
   }
+}
+
+function findByClass(root, name) {
+  if (root.classList?.contains(name)) return root;
+  for (const child of root.children ?? []) {
+    const found = findByClass(child, name);
+    if (found) return found;
+  }
+  return null;
 }
 
 function withClock(run) {
@@ -138,4 +151,30 @@ test('linked hands move in one-minute steps while dragging, then snap to the lev
     assert.equal(clock.getHourPosition(), 0);
     assert.equal(clock.getTime().minute, 0);
   });
+});
+
+test('free play updates both digital times and Swedish words as the clock crosses 12', () => {
+  const previousDocument = globalThis.document;
+  globalThis.document = { createElementNS: () => new Element(), createElement: () => new Element() };
+  try {
+    const container = new Element();
+    const play = startPlayMode(container);
+    const svg = findByClass(container, 'clock');
+    const hour = findByClass(svg, 'hand-hit-hour');
+    const minute = findByClass(svg, 'hand-hit-minute');
+    const values = () => ['play-morning', 'play-afternoon', 'play-words']
+      .map((name) => findByClass(container, name).textContent);
+
+    assert.deepEqual(values(), ['03:15', '15:15', 'kvart över tre']);
+    drag(svg, hour, 97.5, -7.5);
+    assert.deepEqual(values(), ['11:45', '23:45', 'kvart i tolv']);
+    drag(svg, minute, 270, 360, 68);
+    assert.deepEqual(values(), ['00:00', '12:00', 'klockan tolv']);
+
+    play.destroy();
+    assert.equal(container.children.length, 0);
+  } finally {
+    if (previousDocument === undefined) delete globalThis.document;
+    else globalThis.document = previousDocument;
+  }
 });

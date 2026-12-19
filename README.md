@@ -27,6 +27,7 @@ Ingen byggnad behövs: ren HTML, CSS och JavaScript.
 - **Klockans tavla:** Bredvid varje 12-timmarssiffra står motsvarande 24-timmarssiffra (13–24) för att göra det lättare att översätta mellan förmiddag och eftermiddag. Knappen "Visa minuter" visar minutsiffrorna 1–59 runt klockan (dolda från start, och dolda igen för varje ny uppgift).
 - **Pekskärm:** Det går att scrolla genom att dra på urtavlan. I övningen "Ställ klockan" drar man i själva visarna för att ändra tiden.
 - **Ställ klockan:** Timvisaren kan placeras mellan siffrorna och godkänns inom 15 minuter från rätt läge. Minutvisaren måste stå exakt rätt. Med "Koppla ihop visarna" följer visarna varandra; när kopplingen slås på anpassas timvisaren till minutvisaren. Valet sparas i webbläsaren.
+- **Lekrunt:** Flytta de sammankopplade visarna fritt och se tiden före och efter lunch samt med svenska ord. Läget har inga uppgifter och påverkar inte poäng eller räknare.
 - **Animera:** Knappen bredvid klockan spelar upp hur klockan gick fram till tiden, som en vanlig klocka i snabbspolning: visarna startar på hel timme (minutvisaren på 12), minutvisaren går med jämn fart till rätt minut och timvisaren följer med i takt och stannar mellan två siffror (t.ex. nästan vid 3 klockan 2:45).
 - **Ljud:** Ett "pling" för varje rätt ruta och en liten fanfar när hela uppgiften är rätt. Ljuden skapas i webbläsaren (Web Audio) och kan stängas av med högtalarknappen.
 - **Nyheter:** Knappen 📋 i toppmenyn visar spelets uppdateringar med datum och tid i svensk tid.
@@ -40,7 +41,7 @@ Ingen byggnad behövs: ren HTML, CSS och JavaScript.
 | `js/timeWords.js` | Svenska tidsuttryck och svarskontroll |
 | `js/clock.js`, `js/clockMath.js`, `js/minutesToggle.js` | SVG-klocka, dragbara visare och minutknappen |
 | `js/difficulty.js`, `js/hints.js` | Nivåer, adaptiv svårighet, tips |
-| `js/readMode.js`, `js/reverseMode.js` | De två övningstyperna |
+| `js/readMode.js`, `js/reverseMode.js`, `js/playMode.js` | Övningarna och Lekrunt |
 | `js/unicorn.js`, `js/dragon.js`, `js/mascot.js` | Versionernas figurer och serier |
 | `js/cats.js`, `js/minecraft.js`, `js/dialogs.js`, `js/rewards.js`, `js/sounds.js` | Fakta, belöningar och ljud |
 | `data/cats.json` | Kattraser med svensk fakta |

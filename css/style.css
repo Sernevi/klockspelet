@@ -204,7 +204,7 @@ button:disabled { cursor: default; }
 .num.hl { fill: var(--pink-dark); font-size: 19px; }
 .num-roman.hl { font-size: 14px; }
 
-.tabs { display: flex; gap: 0.6rem; justify-content: center; margin: 1.1rem 0 0.9rem; }
+.tabs { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; margin: 1.1rem 0 0.9rem; }
 .tab { background: #fff; color: var(--accent-dark); border: 2.5px solid #cdbbff; box-shadow: 0 4px 0 #cdbbff; }
 .tab[aria-pressed="true"] {
   color: #fff;
@@ -262,6 +262,10 @@ button:disabled { cursor: default; }
 .exercise-main > :not(.sub) { order: 3; }
 .link-hands { display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 48px; font-size: 0.95em; }
 .link-hands input { width: 1.4rem; height: 1.4rem; accent-color: var(--accent); }
+.play-times { display: grid; gap: 0.6rem; margin: 0; text-align: center; }
+.play-times div { padding: 0.6rem; border-radius: 16px; background: var(--soft); }
+.play-times dt { font-size: 0.85em; font-weight: 600; }
+.play-times dd { margin: 0; font-size: 1.2em; font-weight: 700; color: var(--accent-dark); }
 
 .field { border: 0; padding: 0; margin: 0 0 0.5rem; min-width: 0; }
 .field legend, .label-text { display: block; font-weight: 600; margin-bottom: 0.3rem; padding: 0; color: var(--accent-dark); }

@@ -2,6 +2,7 @@ import { h } from './dom.js';
 import { LEVELS, PROMOTE_AFTER, applyOutcome, newProgress, pickTime } from './difficulty.js';
 import { startReadExercise } from './readMode.js';
 import { startReverseExercise } from './reverseMode.js';
+import { startPlayMode } from './playMode.js';
 import { loadSessionSolved, saveSessionSolved, saveState } from './storage.js';
 import { applyReward, recordBreed, recordMinecraftFact, MASCOT_PARTS } from './rewards.js';
 import { createUnicorn } from './unicorn.js';
@@ -13,6 +14,7 @@ import { sounds } from './sounds.js';
 const MODES = {
   read: { label: 'Läs klockan', start: startReadExercise },
   reverse: { label: 'Ställ klockan', start: startReverseExercise },
+  play: { label: 'Lekrunt', start: startPlayMode },
 };
 
 // Gives the mascot time to show its new part before the reward appears.
@@ -70,6 +72,9 @@ export function createGame(app, initialState, cats) {
   h('option', { value: 'auto' }, 'Automatisk nivå'),
   LEVELS.map((level, i) => h('option', { value: String(i) }, `Nivå ${i + 1}: ${level.name}`)));
   const notice = h('p', { class: 'notice', role: 'status' });
+  const levelBar = h('div', { class: 'levelbar' },
+    h('div', { class: 'difficulty-control' }, h('label', { for: 'difficulty-select' }, 'Svårighet:'), levelSelect),
+    h('div', { class: 'level-status' }, levelName, dots));
   const counterText = h('span', { 'aria-live': 'polite' });
   const counterWarning = h('p', { class: 'counter-warning', role: 'status' });
   const resetCounter = h('button', {
@@ -89,9 +94,7 @@ export function createGame(app, initialState, cats) {
     h('div', { class: 'challenge-counter' }, counterText, resetCounter),
     counterWarning,
     h('nav', { class: 'tabs', 'aria-label': 'Välj övning' }, tabs),
-    h('div', { class: 'levelbar' },
-      h('div', { class: 'difficulty-control' }, h('label', { for: 'difficulty-select' }, 'Svårighet:'), levelSelect),
-      h('div', { class: 'level-status' }, levelName, dots)),
+    levelBar,
     mascotHolder, notice, stage,
   );
   document.getElementById('open-badges')?.addEventListener('click', () => dialogs.showBadges(state));
@@ -149,6 +152,7 @@ export function createGame(app, initialState, cats) {
 
   function renderStatus() {
     tabs.forEach((tab, i) => tab.setAttribute('aria-pressed', String(Object.keys(MODES)[i] === mode)));
+    levelBar.hidden = mode === 'play';
     levelName.textContent = `Nivå ${progress.level + 1}: ${LEVELS[progress.level].name}`;
     levelSelect.value = state.difficultyMode === 'auto' ? 'auto' : String(progress.level);
     dots.hidden = state.difficultyMode !== 'auto';
@@ -233,7 +237,7 @@ export function createGame(app, initialState, cats) {
     current?.destroy();
     notice.textContent = '';
     window.scrollTo({ top: 0 });
-    prev = pickTime(progress.level, Math.random, prev);
+    if (mode !== 'play') prev = pickTime(progress.level, Math.random, prev);
     current = MODES[mode].start(stage, {
       level: progress.level, time: prev, onOutcome: handleOutcome, onNext: next,
       linkedHands: state.linkedHands === true,
