@@ -14,7 +14,7 @@ import { sounds } from './sounds.js';
 const MODES = {
   read: { label: 'Läs klockan', start: startReadExercise },
   reverse: { label: 'Ställ klockan', start: startReverseExercise },
-  play: { label: 'Lekrunt', start: startPlayMode },
+  play: { label: 'Ställ fritt', start: startPlayMode },
 };
 
 // Gives the mascot time to show its new part before the reward appears.
