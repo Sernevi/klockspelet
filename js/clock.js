@@ -55,6 +55,8 @@ export function createClock(container, { face = 'numbers-ticks', hour = 12, minu
   let minutePosition = minute;
   let linked = false;
   let dragging = null;
+  let activePointer = null;
+  let activeTouch = null;
   let lastAngle = 0;
   let dragPosition = 0;
   let dragStartMinute = 0;
@@ -150,33 +152,69 @@ export function createClock(container, { face = 'numbers-ticks', hour = 12, minu
     applyDragPosition(linked ? 1 : step);
   }
 
-  function onPointerDown(event) {
-    if (dragging || event.button !== 0 || !event.target.classList.contains('hand-hit')) return;
-    dragging = event.target.dataset.hand;
-    lastAngle = pointerEventAngle(event);
+  function startDrag(hand, position) {
+    dragging = hand;
+    lastAngle = pointerEventAngle(position);
     dragPosition = dragging === 'minute' ? minutePosition : hourPosition;
     dragStartMinute = minutePosition;
     dragStartHour = hourPosition;
-    svg.setPointerCapture(event.pointerId);
     svg.classList.add(`dragging-${dragging}`);
   }
 
-  function onPointerMove(event) {
-    if (dragging) applyPointer(event);
+  function onPointerDown(event) {
+    if (event.pointerType === 'touch' || dragging || event.button !== 0 || !event.target.classList.contains('hand-hit')) return;
+    activePointer = event.pointerId;
+    startDrag(event.target.dataset.hand, event);
+    svg.setPointerCapture(activePointer);
   }
 
-  function endDrag(event) {
+  function onPointerMove(event) {
+    if (activePointer !== null && event.pointerId === activePointer) applyPointer(event);
+  }
+
+  function endDrag() {
     if (!dragging) return;
     if (linked) applyDragPosition(step);
     svg.classList.remove(`dragging-${dragging}`);
     dragging = null;
-    if (svg.hasPointerCapture(event.pointerId)) svg.releasePointerCapture(event.pointerId);
   }
 
-  function preventHandScroll(event) {
-    if (event.cancelable && (dragging || event.target.classList.contains('hand-hit'))) {
-      event.preventDefault();
-    }
+  function endPointerDrag(event) {
+    if (event.pointerId !== activePointer) return;
+    endDrag();
+    if (svg.hasPointerCapture(activePointer)) svg.releasePointerCapture(activePointer);
+    activePointer = null;
+  }
+
+  function removeTouchListeners() {
+    document.removeEventListener('touchmove', onTouchMove);
+    document.removeEventListener('touchend', endTouchDrag);
+    document.removeEventListener('touchcancel', endTouchDrag);
+    activeTouch = null;
+  }
+
+  function onTouchStart(event) {
+    if (dragging || !event.target.classList.contains('hand-hit')) return;
+    const touch = event.changedTouches[0];
+    if (!touch) return;
+    if (event.cancelable) event.preventDefault();
+    activeTouch = touch.identifier;
+    startDrag(event.target.dataset.hand, touch);
+    document.addEventListener('touchmove', onTouchMove, { passive: false });
+    document.addEventListener('touchend', endTouchDrag);
+    document.addEventListener('touchcancel', endTouchDrag);
+  }
+
+  function onTouchMove(event) {
+    if (event.cancelable) event.preventDefault();
+    const touch = Array.from(event.changedTouches).find((item) => item.identifier === activeTouch);
+    if (touch) applyPointer(touch);
+  }
+
+  function endTouchDrag(event) {
+    if (!Array.from(event.changedTouches).some((touch) => touch.identifier === activeTouch)) return;
+    endDrag();
+    removeTouchListeners();
   }
 
   function onKeyDown(event) {
@@ -197,9 +235,8 @@ export function createClock(container, { face = 'numbers-ticks', hour = 12, minu
 
   const listeners = [
     ['pointerdown', onPointerDown], ['pointermove', onPointerMove],
-    ['pointerup', endDrag], ['pointercancel', endDrag], ['keydown', onKeyDown],
+    ['pointerup', endPointerDrag], ['pointercancel', endPointerDrag], ['keydown', onKeyDown],
   ];
-  const touchListeners = ['touchstart', 'touchmove'];
 
   function enableDrag(callback, { snap = 1 } = {}) {
     onChange = callback;
@@ -208,18 +245,22 @@ export function createClock(container, { face = 'numbers-ticks', hour = 12, minu
     svg.setAttribute('role', 'group');
     svg.setAttribute('tabindex', '0');
     for (const [type, fn] of listeners) svg.addEventListener(type, fn);
-    for (const type of touchListeners) svg.addEventListener(type, preventHandScroll, { passive: false });
+    svg.addEventListener('touchstart', onTouchStart, { passive: false });
     render();
   }
 
   function disableDrag() {
     onChange = null;
+    if (dragging) svg.classList.remove(`dragging-${dragging}`);
     dragging = null;
+    if (activePointer !== null && svg.hasPointerCapture(activePointer)) svg.releasePointerCapture(activePointer);
+    activePointer = null;
+    removeTouchListeners();
     svg.classList.remove('draggable');
     svg.setAttribute('role', 'img');
     svg.setAttribute('tabindex', '-1');
     for (const [type, fn] of listeners) svg.removeEventListener(type, fn);
-    for (const type of touchListeners) svg.removeEventListener(type, preventHandScroll);
+    svg.removeEventListener('touchstart', onTouchStart);
     render();
   }
 

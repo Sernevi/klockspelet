@@ -33,10 +33,11 @@ class Element {
   hasPointerCapture(id) { return this.pointerId === id; }
   releasePointerCapture() { this.pointerId = null; }
   remove() {}
-  dispatch(type, target, clientX, clientY) {
+  dispatch(type, target, clientX, clientY, details = {}) {
     const event = {
       target, clientX, clientY, button: 0, pointerId: 1, cancelable: true, defaultPrevented: false,
       preventDefault() { this.defaultPrevented = true; },
+      ...details,
     };
     this.listeners.get(type)?.(event);
     return event;
@@ -54,7 +55,7 @@ function findByClass(root, name) {
 
 function withClock(run) {
   const previousDocument = globalThis.document;
-  globalThis.document = { createElementNS: () => new Element() };
+  globalThis.document = Object.assign(new Element(), { createElementNS: () => new Element() });
   try {
     const container = new Element();
     const clock = createClock(container, { hour: 0, minute: 0 });
@@ -104,19 +105,47 @@ test('only touching a hand moves the clock, even when both hands overlap', () =>
   });
 });
 
-test('touching a hand prevents scrolling until dragging ends, while the face remains scrollable', () => {
+test('a hand remains captured and scrolling locked until its touch ends or is cancelled', () => {
   withClock(({ clock, svg, face, hour, minute }) => {
-    assert.equal(svg.dispatch('touchstart', face, 50, 112).defaultPrevented, false);
-    assert.equal(svg.dispatch('touchstart', hour, 112, 87).defaultPrevented, true);
-    assert.equal(svg.dispatch('touchstart', minute, 112, 44).defaultPrevented, true);
+    const touch = (identifier, clientX, clientY) => ({ identifier, clientX, clientY });
+    const start = touch(7, 112, 87);
+    const other = touch(8, 50, 112);
+    const event = (target, ...changedTouches) => ({ target, changedTouches });
 
-    svg.dispatch('pointerdown', hour, 112, 87);
-    assert.equal(svg.dispatch('touchmove', face, 50, 112).defaultPrevented, true);
-    svg.dispatch('pointerup', svg, 137, 112);
-    assert.equal(svg.dispatch('touchmove', face, 50, 112).defaultPrevented, false);
+    assert.equal(svg.dispatch('touchstart', face, 50, 112, event(face, other)).defaultPrevented, false);
+    svg.dispatch('pointerdown', hour, 112, 87, { pointerType: 'touch' });
+    assert.equal(svg.dispatch('touchstart', hour, 112, 87, event(hour, start)).defaultPrevented, true);
+    svg.dispatch('pointercancel', svg, 112, 87, { pointerType: 'touch' });
+    document.dispatch('touchend', face, 50, 112, event(face, other));
+    assert.equal(document.dispatch('touchmove', face, 50, 112, event(face, other)).defaultPrevented, true);
+    assert.equal(clock.getHourPosition(), 0);
+    const moved = touch(7, 312, 112);
+    assert.equal(document.dispatch('touchmove', face, 312, 112, event(face, moved)).defaultPrevented, true);
+    assert.equal(clock.getHourPosition(), 180);
+    document.dispatch('touchend', face, 312, 112, event(face, moved));
+    assert.equal(document.dispatch('touchmove', face, 50, 112, event(face, other)).defaultPrevented, false);
 
+    assert.equal(svg.dispatch('touchstart', minute, 112, 44, event(minute, start)).defaultPrevented, true);
+    document.dispatch('touchcancel', face, 112, 44, event(face, start));
+    assert.equal(document.dispatch('touchmove', face, 50, 112, event(face, other)).defaultPrevented, false);
+
+    svg.dispatch('touchstart', minute, 112, 44, event(minute, start));
     clock.disableDrag();
-    assert.equal(svg.dispatch('touchstart', hour, 112, 87).defaultPrevented, false);
+    assert.equal(document.dispatch('touchmove', face, 50, 112, event(face, other)).defaultPrevented, false);
+    assert.equal(svg.dispatch('touchstart', hour, 112, 87, event(hour, start)).defaultPrevented, false);
+  });
+});
+
+test('linked hands stay connected when a touch moves beyond the clock', () => {
+  withClock(({ clock, svg, hour, face }) => {
+    clock.setLinked(true);
+    const start = { identifier: 1, clientX: 112, clientY: 82 };
+    const moved = { identifier: 1, clientX: 400, clientY: -176 };
+    svg.dispatch('touchstart', hour, 112, 82, { changedTouches: [start] });
+    document.dispatch('touchmove', face, 400, -176, { changedTouches: [moved] });
+    assert.equal(clock.getHourPosition(), 90);
+    assert.equal(clock.getTime().minute, 30);
+    document.dispatch('touchend', face, 400, -176, { changedTouches: [moved] });
   });
 });
 
@@ -176,7 +205,7 @@ test('linked hands move in one-minute steps while dragging, then snap to the lev
 
 test('free play updates both digital times and Swedish words as the clock crosses 12', () => {
   const previousDocument = globalThis.document;
-  globalThis.document = { createElementNS: () => new Element(), createElement: () => new Element() };
+  globalThis.document = Object.assign(new Element(), { createElementNS: () => new Element(), createElement: () => new Element() });
   try {
     const container = new Element();
     const play = startPlayMode(container);
