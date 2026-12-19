@@ -50,6 +50,12 @@ Pastellfärger, regnbågsklocka med färgglada siffror, godisknappar, konfetti n
 
 I I-versionen hämtas kattbilder från [TheCatAPI](https://thecatapi.com) (`api.thecatapi.com`, `cdn2.thecatapi.com`), så de servrarna ser spelarens IP-adress. Utan nätverk visas en tecknad katt. N-versionens Minecraft-fakta finns lokalt och kräver ingen extern tjänst. Spelets framsteg lämnar aldrig webbläsaren.
 
+## Licens / License
+
+Projektets eget material är tillgängligt under [CC0 1.0 Universal](LICENSE). Det medföljande typsnittet Fredoka omfattas separat av [SIL Open Font License 1.1](css/fonts/OFL.txt). Bilder från TheCatAPI och varumärket Minecraft omfattas inte av projektets CC0-licens.
+
+The project's own material is available under [CC0 1.0 Universal](LICENSE). The bundled Fredoka font is separately licensed under the [SIL Open Font License 1.1](css/fonts/OFL.txt). Images from TheCatAPI and the Minecraft trademark are not covered by the project's CC0 dedication.
+
 ## Publicering
 
 GitHub Actions kör testerna och publicerar sajten på GitHub Pages vid push till `main` (se `.github/workflows/pages.yml`). `scripts/build-site.sh <version>` bygger `_site/` och lägger `?v=<version>` på alla filreferenser, så att webbläsarens cache (cirka 10 minuter på GitHub Pages) aldrig blandar nya och gamla filer efter en publicering.
