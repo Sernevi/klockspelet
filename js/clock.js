@@ -47,8 +47,8 @@ export function createClock(container, { face = 'numbers-ticks', hour = 12, minu
   const hourHand = el('line', { x1: 100, y1: 100, x2: 100, y2: 55, class: 'hand hand-hour' }, svg);
   const minuteHand = el('line', { x1: 100, y1: 100, x2: 100, y2: 28, class: 'hand hand-minute' }, svg);
   el('circle', { cx: 100, cy: 100, r: 5, class: 'clock-pin' }, svg);
+  const minuteHit = el('line', { x1: 100, y1: 58, x2: 100, y2: 20, class: 'hand-hit hand-hit-minute', 'data-hand': 'minute' }, svg);
   const hourHit = el('line', { x1: 100, y1: 90, x2: 100, y2: 58, class: 'hand-hit hand-hit-hour', 'data-hand': 'hour' }, svg);
-  const minuteHit = el('line', { x1: 100, y1: 42, x2: 100, y2: 25, class: 'hand-hit hand-hit-minute', 'data-hand': 'minute' }, svg);
   container.appendChild(svg);
 
   let hourPosition = wrap(hour, 12) * 60 + minute;
@@ -173,6 +173,12 @@ export function createClock(container, { face = 'numbers-ticks', hour = 12, minu
     if (svg.hasPointerCapture(event.pointerId)) svg.releasePointerCapture(event.pointerId);
   }
 
+  function preventHandScroll(event) {
+    if (event.cancelable && (dragging || event.target.classList.contains('hand-hit'))) {
+      event.preventDefault();
+    }
+  }
+
   function onKeyDown(event) {
     const moves = { ArrowRight: step, ArrowUp: step, ArrowLeft: -step, ArrowDown: -step, PageUp: step, PageDown: -step };
     const change = moves[event.key];
@@ -193,6 +199,7 @@ export function createClock(container, { face = 'numbers-ticks', hour = 12, minu
     ['pointerdown', onPointerDown], ['pointermove', onPointerMove],
     ['pointerup', endDrag], ['pointercancel', endDrag], ['keydown', onKeyDown],
   ];
+  const touchListeners = ['touchstart', 'touchmove'];
 
   function enableDrag(callback, { snap = 1 } = {}) {
     onChange = callback;
@@ -201,6 +208,7 @@ export function createClock(container, { face = 'numbers-ticks', hour = 12, minu
     svg.setAttribute('role', 'group');
     svg.setAttribute('tabindex', '0');
     for (const [type, fn] of listeners) svg.addEventListener(type, fn);
+    for (const type of touchListeners) svg.addEventListener(type, preventHandScroll, { passive: false });
     render();
   }
 
@@ -211,6 +219,7 @@ export function createClock(container, { face = 'numbers-ticks', hour = 12, minu
     svg.setAttribute('role', 'img');
     svg.setAttribute('tabindex', '-1');
     for (const [type, fn] of listeners) svg.removeEventListener(type, fn);
+    for (const type of touchListeners) svg.removeEventListener(type, preventHandScroll);
     render();
   }
 

@@ -155,7 +155,7 @@ button:disabled { cursor: default; }
 .hand-hit {
   display: none;
   stroke: transparent;
-  stroke-width: 22;
+  stroke-width: 38;
   stroke-linecap: round;
   pointer-events: stroke;
   touch-action: none;

@@ -34,7 +34,12 @@ class Element {
   releasePointerCapture() { this.pointerId = null; }
   remove() {}
   dispatch(type, target, clientX, clientY) {
-    this.listeners.get(type)?.({ target, clientX, clientY, button: 0, pointerId: 1 });
+    const event = {
+      target, clientX, clientY, button: 0, pointerId: 1, cancelable: true, defaultPrevented: false,
+      preventDefault() { this.defaultPrevented = true; },
+    };
+    this.listeners.get(type)?.(event);
+    return event;
   }
 }
 
@@ -96,6 +101,22 @@ test('only touching a hand moves the clock, even when both hands overlap', () =>
     svg.dispatch('pointerdown', minute, 112, 44);
     svg.dispatch('pointermove', svg, 112, 180);
     assert.deepEqual(clock.getTime(), { hour: 3, minute: 15 });
+  });
+});
+
+test('touching a hand prevents scrolling until dragging ends, while the face remains scrollable', () => {
+  withClock(({ clock, svg, face, hour, minute }) => {
+    assert.equal(svg.dispatch('touchstart', face, 50, 112).defaultPrevented, false);
+    assert.equal(svg.dispatch('touchstart', hour, 112, 87).defaultPrevented, true);
+    assert.equal(svg.dispatch('touchstart', minute, 112, 44).defaultPrevented, true);
+
+    svg.dispatch('pointerdown', hour, 112, 87);
+    assert.equal(svg.dispatch('touchmove', face, 50, 112).defaultPrevented, true);
+    svg.dispatch('pointerup', svg, 137, 112);
+    assert.equal(svg.dispatch('touchmove', face, 50, 112).defaultPrevented, false);
+
+    clock.disableDrag();
+    assert.equal(svg.dispatch('touchstart', hour, 112, 87).defaultPrevented, false);
   });
 });
 
