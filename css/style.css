@@ -81,6 +81,19 @@ body::before {
   padding: 1rem;
 }
 
+.challenge-counter {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.4rem 0.8rem;
+  font-size: 0.85em;
+  font-weight: 600;
+}
+.challenge-counter .counter-reset { min-height: 40px; padding: 0.3rem 0.9rem; font-size: 0.9em; }
+.counter-warning { margin: 0.5rem 0 0; text-align: center; color: #b3203e; font-size: 0.85em; }
+.counter-warning:empty { display: none; }
+
 /* Candy-style buttons that press down when tapped. */
 button {
   font: inherit;
@@ -184,6 +197,7 @@ button:disabled { cursor: default; }
   font-weight: 600;
   box-shadow: 0 3px 0 var(--soft);
 }
+.level-name { min-width: 0; overflow-wrap: anywhere; }
 .level-dots { letter-spacing: 0.12em; color: #ffb400; white-space: nowrap; }
 .notice { min-height: 1.5em; margin: 0 0 0.5rem; text-align: center; font-weight: 700; color: var(--pink-dark); }
 
@@ -401,22 +415,30 @@ button:focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
 
 /*
  * Landscape (an iPad held sideways): the clock stays on the left, always in view, with the
- * instructions and answer boxes on the right. The top row is squeezed into one compact line.
+ * instructions and answer boxes on the right. The controls above them use compact rows.
  * --vvh is the visible page height (set in main.js) so the clock also fits above the keyboard.
  */
 @media (orientation: landscape) and (min-width: 700px) {
   #app {
     max-width: 1140px;
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas: "tabs level unicorn" "notice notice unicorn" "stage stage stage";
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "counter counter"
+      "warning warning"
+      "tabs unicorn"
+      "level unicorn"
+      "notice notice"
+      "stage stage";
     column-gap: 0.75rem;
     row-gap: 0.4rem;
     align-items: center;
     padding: 0.7rem 1rem 1rem;
   }
+  .challenge-counter { grid-area: counter; }
+  .counter-warning { grid-area: warning; }
   .tabs { grid-area: tabs; margin: 0; }
-  .levelbar { grid-area: level; margin: 0; }
+  .levelbar { grid-area: level; margin: 0; flex-wrap: wrap; }
   .notice { grid-area: notice; margin: 0; min-height: 0; }
   .notice:empty { display: none; }
   .stage { grid-area: stage; }

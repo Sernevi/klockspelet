@@ -2,7 +2,7 @@ import { h } from './dom.js';
 import { LEVELS, PROMOTE_AFTER, applyOutcome, newProgress, pickTime } from './difficulty.js';
 import { startReadExercise } from './readMode.js';
 import { startReverseExercise } from './reverseMode.js';
-import { saveState } from './storage.js';
+import { loadSessionSolved, saveSessionSolved, saveState } from './storage.js';
 import { applyReward, recordBreed, UNICORN_PARTS } from './rewards.js';
 import { createUnicorn } from './unicorn.js';
 import { createDialogs } from './dialogs.js';
@@ -24,6 +24,15 @@ export function createGame(app, initialState, cats) {
   let prev = null;
   let current = null;
   let exerciseId = 0;
+  let sessionSolved = 0;
+  let sessionStorageError = false;
+  let stateStorageError = false;
+  try {
+    sessionSolved = loadSessionSolved();
+  } catch (error) {
+    console.error('Could not load the session challenge count:', error);
+    sessionStorageError = true;
+  }
 
   const dialogs = createDialogs();
   const tabs = Object.entries(MODES).map(([key, { label }]) => h('button', {
@@ -32,10 +41,18 @@ export function createGame(app, initialState, cats) {
   const levelName = h('span', { class: 'level-name' });
   const dots = h('span', { class: 'level-dots', 'aria-hidden': 'true' });
   const notice = h('p', { class: 'notice', role: 'status' });
+  const counterText = h('span', { 'aria-live': 'polite' });
+  const counterWarning = h('p', { class: 'counter-warning', role: 'status' });
+  const resetCounter = h('button', {
+    type: 'button', class: 'secondary counter-reset',
+    onClick: () => { sessionSolved = 0; persistSessionSolved(); renderStatus(); },
+  }, 'Nollställ denna omgång');
   const unicornHolder = h('div');
   const stage = h('div', { class: 'stage' });
 
   app.replaceChildren(
+    h('div', { class: 'challenge-counter' }, counterText, resetCounter),
+    counterWarning,
     h('nav', { class: 'tabs', 'aria-label': 'Välj övning' }, tabs),
     h('div', { class: 'levelbar' }, levelName, dots),
     unicornHolder, notice, stage,
@@ -52,11 +69,22 @@ export function createGame(app, initialState, cats) {
   }
   soundButton.addEventListener('click', () => {
     state = { ...state, muted: !state.muted };
-    saveState(state);
+    stateStorageError = !saveState(state);
     renderSound();
+    renderStatus();
     sounds.pling();
   });
   renderSound();
+
+  function persistSessionSolved() {
+    try {
+      saveSessionSolved(sessionSolved);
+      sessionStorageError = false;
+    } catch (error) {
+      console.error('Could not save the session challenge count:', error);
+      sessionStorageError = true;
+    }
+  }
 
   function renderStatus() {
     tabs.forEach((tab, i) => tab.setAttribute('aria-pressed', String(Object.keys(MODES)[i] === mode)));
@@ -65,6 +93,12 @@ export function createGame(app, initialState, cats) {
     dots.textContent = '★'.repeat(filled) + '☆'.repeat(PROMOTE_AFTER - filled);
     document.getElementById('stat-streak').textContent = `🔥 ${progress.streak}`;
     document.getElementById('stat-stars').textContent = `⭐ ${state.stars}`;
+    counterText.textContent = `Klarade uppgifter: ${sessionSolved} denna omgång · ${state.solved} totalt`;
+    resetCounter.disabled = sessionSolved === 0;
+    counterWarning.textContent = [
+      sessionStorageError && 'Omgångens antal kunde inte sparas och kan försvinna om sidan laddas om.',
+      stateStorageError && 'Totalt antal och andra framsteg kunde inte sparas.',
+    ].filter(Boolean).join(' ');
   }
 
   async function celebrate({ gained, newBadges }, unicornComplete) {
@@ -77,7 +111,7 @@ export function createGame(app, initialState, cats) {
       const recorded = recordBreed(state, cat.id);
       state = recorded.state;
       badges.push(...recorded.newBadges);
-      saveState(state);
+      stateStorageError = !saveState(state);
       renderStatus();
     }
     dialogs.showCatReward({
@@ -94,7 +128,11 @@ export function createGame(app, initialState, cats) {
       outcome, mode, exerciseLevel, level: progress.level, streak: progress.streak, change: result.change,
     });
     state = reward.state;
-    saveState(state);
+    if (outcome !== 'wrong') {
+      sessionSolved += 1;
+      persistSessionSolved();
+    }
+    stateStorageError = !saveState(state);
 
     if (result.change === 'up') notice.textContent = `🎉 Ny nivå! Nu övar vi: ${LEVELS[progress.level].name}`;
     if (result.change === 'down') notice.textContent = `💪 Vi övar lite mer på: ${LEVELS[progress.level].name}`;

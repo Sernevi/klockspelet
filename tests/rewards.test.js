@@ -22,6 +22,15 @@ test('points and stars per outcome', () => {
   assert.equal(wrong.state.solved, 0);
 });
 
+test('the total counts successful challenges in both modes, but not wrong answers', () => {
+  let state = { ...defaultState(), solved: 7 };
+  state = reward(state, { mode: 'read', outcome: 'correct' }).state;
+  state = reward(state, { mode: 'reverse', outcome: 'assisted' }).state;
+  state = reward(state, { mode: 'read', outcome: 'wrong' }).state;
+  assert.equal(state.solved, 9);
+  assert.equal(state.solvedReverse, 1);
+});
+
 test('streak bonus is capped and bonus stars for unicorn and level up', () => {
   const long = reward(defaultState(), { streak: 25, bestStreak: 25 });
   assert.equal(long.gained.points, 10 + UNICORN_PARTS);
